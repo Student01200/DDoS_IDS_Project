@@ -1,23 +1,12 @@
-﻿# Datasets
 *.csv
 *.pcap
 *.pcapng
 *.zip
-
-# Trained models
 *.joblib
 *.pkl
-
-# Python temporary files
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# Secrets
 .env
 .env.*
 !.env.example
-
-# VS Code settings
-.vscode/
+__pycache__/
+.venv/
+venv/
