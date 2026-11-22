@@ -1,12 +1,25 @@
+# Raw and generated data
 *.csv
 *.pcap
 *.pcapng
 *.zip
 *.joblib
 *.pkl
+*.parquet
+*.feather
+# Exceptions for small hand-authored fixtures only
+!tests/fixtures/*.csv
+# Secrets and caches
 .env
 .env.*
 !.env.example
 __pycache__/
+*.py[cod]
+.pytest_cache/
 .venv/
 venv/
+.vscode/
+reports/*
+!reports/.gitkeep
+models/*
+!models/.gitkeep

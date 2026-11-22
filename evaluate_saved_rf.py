@@ -174,5 +174,43 @@ for name, group in [
         .head(10)
         .to_string()
     )
+# Detailed multiclass confusion matrix
+labels = list(model.classes_)
 
+cm = pd.DataFrame(
+    confusion_matrix(
+        y,
+        predictions,
+        labels=labels
+    ),
+    index=labels,
+    columns=labels
+)
+
+print("\n=== SAVED MODEL CONFUSION MATRIX ===")
+print(cm.to_string())
+
+cm.to_csv("reports/saved_rf_confusion_matrix.csv")
+
+# Most common classification mistakes
+errors = pd.DataFrame({
+    "Actual": y.to_numpy(),
+    "Predicted": predictions
+})
+
+errors = errors[
+    errors["Actual"] != errors["Predicted"]
+]
+
+print("\n=== MOST COMMON CLASSIFICATION ERRORS ===")
+
+print(
+    errors.groupby(["Actual", "Predicted"])
+    .size()
+    .sort_values(ascending=False)
+    .head(20)
+    .to_string()
+)
+
+print("\nTotal classification errors:", len(errors))
 print("\n=== FINISHED ===")

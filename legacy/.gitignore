@@ -1,0 +1,12 @@
+*.csv
+*.pcap
+*.pcapng
+*.zip
+*.joblib
+*.pkl
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+venv/
