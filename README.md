@@ -30,7 +30,8 @@ UDPLag / Portmap, and the final holdout result.
 | `payload_signatures.py`, `relabel_*.py`, `sample_training_timestrat.py` | label correction and training sample |
 | `prepare_*_slices.py`, `pick_members.py`, `cut_*.py`, `zip_pcap_index.py` | cut slices out of the big dataset archives |
 | `align_with_csv.py`, `mismatch_analysis.py`, `eval_slice.py`, `cache_slice_features.py`, `compare_models_live.py` | evaluation and comparison |
-| `train_*.py`, `tune_random_forest.py` | baseline algorithms (DT, RF, KNN, SVM) |
+| `train_v3.py` | trains the production model v3 (reproduces the adopted model, `--verify`) |
+| `train_decision_tree.py`, `train_knn.py`, `train_svm.py`, `train_random_forest.py`, `tune_random_forest.py` | baseline algorithms (DT, RF, KNN, SVM) |
 | `src/ddos_ids`, `scripts/`, `tests/` | schema/metrics helpers, holdout evaluation, tests |
 | `docs/` | `SETUP_WINDOWS.md` (XAMPP run guide), roadmap, feature-parity checklist |
 
