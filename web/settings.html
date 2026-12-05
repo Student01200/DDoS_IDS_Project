@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDoS Sentry - Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-main: #061325;
+            --bg-sidebar: #0b223c;
+            --bg-card: #0d1e32;
+            --bg-input: #12253a;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #10b981;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --btn-manage-bg: rgba(56, 189, 248, 0.15);
+            --btn-manage-text: #67e8f9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- الشريط الجانبي (Sidebar) --- */
+        .sidebar {
+            width: 240px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 20px 30px 20px;
+        }
+
+        .sidebar-brand svg {
+            width: 24px;
+            height: 26px;
+            fill: none;
+            stroke: var(--accent-blue);
+            stroke-width: 2;
+        }
+
+        .sidebar-brand span {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0 12px;
+        }
+
+        .sidebar-item a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-item a:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-item.active a {
+            background-color: rgba(56, 189, 248, 0.15);
+            color: #4ed0fa;
+            font-weight: 500;
+            border-left: 3px solid var(--accent-blue);
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* --- المحتوى الرئيسي (Main Content) --- */
+        .main-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-manage {
+            background-color: var(--btn-manage-bg);
+            color: var(--btn-manage-text);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-manage:hover {
+            background-color: rgba(56, 189, 248, 0.25);
+        }
+
+        /* تقسيم الصفحة الداخلي إلى قسمين (التنقل الفرعي واللوحات) */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* قائمة التنقل الفرعية الخاصة بالإعدادات */
+        .settings-nav {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .settings-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .settings-nav-item:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .settings-nav-item.active {
+            background-color: rgba(56, 189, 248, 0.12);
+            color: #4ed0fa;
+            font-weight: 500;
+        }
+
+        /* الأقسام واللوحات اليمنى */
+        .panels-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .settings-panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        /* توزيع حقول المدخلات على عمودين متناسقين كما في الصورة */
+        .inputs-twin-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 40px;
+            row-gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .input-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* حقول الأرقام وتنسيق الـ Spinners الرفيع */
+        .number-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-input);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            width: 100px;
+            height: 32px;
+            padding: 0 8px;
+        }
+
+        .number-input-wrapper input {
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+        }
+
+        /* أزرار التحكم الجانبية الرفيعة لمحاكاة أسهم الـ input الأصلية بالصورة */
+        .spinner-arrows {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            gap: 2px;
+            padding-left: 4px;
+            border-left: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .spinner-arrows i {
+            font-size: 9px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .spinner-arrows i:hover { color: var(--text-primary); }
+
+        /* سطر المفاتيح التبديلية (Toggle Switches) */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 14px;
+            padding-right: calc(50% + 20px); /* ليصطف تماماً تحت العمود الأول */
+        }
+
+        .toggle-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* تصميم الـ Switch المماثل للصورة تماماً */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+        }
+
+        .switch input { display: none; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #243b53;
+            transition: .3s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px; width: 14px;
+            left: 3px; bottom: 3px;
+            background-color: #cbd5e1;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-green);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(16px);
+            background-color: #ffffff;
+        }
+
+        /* لوحة إدارة العقد (Node Management) السفلى */
+        .node-select-group {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .node-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .custom-select-wrapper {
+            position: relative;
+            max-width: 400px;
+        }
+
+        .custom-select-wrapper select {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            font-size: 13px;
+            border-radius: 6px;
+            appearance: none;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .custom-select-wrapper::after {
+            content: "\f107";
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <svg viewBox="0 0 24 28">
+                <path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" />
+                <path d="M7 12H9.5L11 9L13 15L14.5 12H17" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>DDoS Sentry</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item"><a href="#"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li class="sidebar-item"><a href="#"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a></li>
+            <li class="sidebar-item"><a href="#"><i class="fa-regular fa-file-lines"></i> Reports</a></li>
+            <li class="sidebar-item active"><a href="#"><i class="fa-solid fa-gear"></i> Settings</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="header-row">
+            <h1 class="page-title">Settings Page</h1>
+            <button class="btn-manage" id="saveBtn">Save Settings</button>
+        </div>
+
+        <div class="settings-grid">
+            
+            <div class="settings-nav">
+                <div class="settings-nav-item" data-tab="model"><i class="fa-solid fa-sliders" style="font-size: 13px;"></i> Model Parameters</div>
+                <div class="settings-nav-item active" data-tab="alerts"><i class="fa-solid fa-triangle-exclamation" style="font-size: 13px;"></i> Alert Triggers</div>
+                <div class="settings-nav-item" data-tab="access"><i class="fa-solid fa-user-shield" style="font-size: 13px;"></i> Admin Access Control</div>
+            </div>
+
+            <div class="panels-container">
+                
+                <div class="settings-panel" id="panel-alerts">
+                    <h2 class="panel-title">Alert Triggers</h2>
+                    <div class="inputs-twin-column">
+                        <div class="input-group">
+                            <span class="input-label">Alert threshold (flagged flows per window)</span>
+                            <div class="number-input-wrapper">
+                                <input type="text" inputmode="decimal" data-key="min_flagged" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-label">Window length (seconds)</span>
+                            <div class="number-input-wrapper">
+                                <input type="text" inputmode="decimal" data-key="window_s" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-label">Medium severity from (flows)</span>
+                            <div class="number-input-wrapper">
+                                <input type="text" inputmode="decimal" data-key="medium_at" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-label">High severity from (flows)</span>
+                            <div class="number-input-wrapper">
+                                <input type="text" inputmode="decimal" data-key="high_at" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-label">Type confidence threshold (0.5 - 1)</span>
+                            <div class="number-input-wrapper">
+                                <input type="text" inputmode="decimal" data-key="conf_min" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-label">Session timeout (minutes)</span>
+                            <div class="number-input-wrapper">
+                                <input type="text" inputmode="decimal" data-key="session_minutes" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="toggle-row">
+                        <span class="toggle-label">Enable monitoring</span>
+                        <label class="switch"><input type="checkbox" id="monToggle"><span class="slider"></span></label>
+                    </div>
+                    <div id="setMsg" role="status" style="margin-top:14px;min-height:20px;font-size:13px"></div>
+                </div>
+
+                <div class="settings-panel" id="panel-model" style="display:none">
+                    <h2 class="panel-title">Model Parameters</h2>
+                    <div id="modelInfo" style="font-size:14px;line-height:1.9">Loading...</div>
+                </div>
+
+                <div class="settings-panel" id="panel-access" style="display:none">
+                    <h2 class="panel-title">Admin Access Control</h2>
+                    <div id="usersBox" style="font-size:14px">Loading...</div>
+                    <div id="newUser" style="margin-top:18px;display:none">
+                        <div class="input-label" style="margin-bottom:8px">Add user</div>
+                        <input id="nuName" placeholder="username" style="padding:8px;border-radius:6px;background:#0b1220;color:#fff;border:1px solid rgba(255,255,255,.2);margin-right:6px">
+                        <input id="nuPass" type="password" placeholder="password (10+ chars)" style="padding:8px;border-radius:6px;background:#0b1220;color:#fff;border:1px solid rgba(255,255,255,.2);margin-right:6px">
+                        <select id="nuRole" style="padding:8px;border-radius:6px;background:#0b1220;color:#fff;border:1px solid rgba(255,255,255,.2);margin-right:6px"><option>viewer</option><option>admin</option></select>
+                        <button id="nuAdd" class="btn-manage">Add</button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+<script src="assets/app.js"></script>
+<script>
+
+(async () => {
+  const S = Sentry, $ = (id) => document.getElementById(id);
+  const me = await S.boot(); const admin = me.user.role === 'admin';
+  const inputs = [...document.querySelectorAll('[data-key]')];
+  function fill(set) { inputs.forEach((i) => (i.value = set[i.dataset.key])); $('monToggle').checked = !!set.monitoring_enabled; }
+  fill(me.settings);
+  inputs.forEach((i) => (i.disabled = !admin)); $('monToggle').disabled = !admin;
+  if (!admin) { $('saveBtn').style.display = 'none'; $('setMsg').textContent = 'Read-only: only administrators can change settings.'; $('setMsg').style.color = '#94a3b8'; }
+  $('saveBtn').addEventListener('click', async () => {
+    const body = {}; for (const i of inputs) { if (i.value.trim() === '' || isNaN(+i.value)) { S.toast(`"${i.dataset.key}" must be a number`, true); return; } body[i.dataset.key] = +i.value; }
+    body.monitoring_enabled = $('monToggle').checked ? 1 : 0;
+    try { const r = await S.api('settings.php', { method: 'POST', body }); fill(r.settings); S.toast('Settings saved'); $('setMsg').textContent = ''; }
+    catch (e) { S.toast(e.message, true); $('setMsg').style.color = '#fca5a5'; $('setMsg').textContent = e.message; } });
+  const tabs = ['alerts', 'model', 'access'];
+  function tab(name) { if (!tabs.includes(name)) name = 'alerts';
+    document.querySelectorAll('.settings-nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === name));
+    tabs.forEach((t) => ($('panel-' + t).style.display = t === name ? '' : 'none'));
+    $('saveBtn').style.display = name === 'alerts' && admin ? '' : 'none';
+    if (name === 'model') model(); if (name === 'access') users(); }
+  document.querySelectorAll('.settings-nav-item').forEach((n) => n.addEventListener('click', () => { history.replaceState(null, '', '#' + n.dataset.tab); tab(n.dataset.tab); }));
+  async function model() { const m = await S.api('model.php');
+    $('modelInfo').innerHTML = !m.online ? '<span style="color:#fca5a5">Detection service (Flask) is offline.</span>' :
+      `<div><span style="color:#94a3b8">Algorithm:</span> Random Forest</div><div><span style="color:#94a3b8">Model file:</span> ${S.esc(m.file)}</div>
+       <div><span style="color:#94a3b8">SHA-256:</span> <code>${S.esc((m.sha256 || '').slice(0, 16))}...</code></div>
+       <div><span style="color:#94a3b8">Features (${m.n_features}):</span> ${m.features.map(S.esc).join(', ')}</div>
+       <div><span style="color:#94a3b8">Classes (${m.classes.length}):</span> ${m.classes.map(S.esc).join(', ')}</div>`; }
+  async function users() { if (!admin) { $('usersBox').textContent = 'Only administrators can manage users.'; return; }
+    $('newUser').style.display = ''; const d = await S.api('users.php');
+    $('usersBox').innerHTML = '<table style="width:100%;border-collapse:collapse"><tr style="color:#94a3b8;text-align:left"><th>User</th><th>Role</th><th>Last login</th><th></th></tr>' +
+      d.users.map((u) => `<tr><td style="padding:6px 0">${S.esc(u.username)}</td><td>${u.role}${u.status === 'pending' ? ' <span style="color:#fbbf24">(pending)</span>' : ''}</td><td>${S.esc(u.last_login || '-')}</td>
+        <td>${u.status === 'pending' ? `<a href="#" data-ok="${S.esc(u.username)}" style="color:#34d399;margin-right:12px">Approve</a>` : ''}${u.username === me.user.username ? '' : `<a href="#" data-del="${S.esc(u.username)}" style="color:#f87171">${u.status === 'pending' ? 'Reject' : 'Delete'}</a>`}</td></tr>`).join('') + '</table>';
+    $('usersBox').querySelectorAll('[data-ok]').forEach((a) => a.addEventListener('click', async (e) => { e.preventDefault();
+      try { await S.api('users.php', { method: 'POST', body: { approve: a.dataset.ok } }); S.toast('Account approved'); users(); } catch (x) { S.toast(x.message, true); } }));
+    $('usersBox').querySelectorAll('[data-del]').forEach((a) => a.addEventListener('click', async (e) => { e.preventDefault();
+      if (!confirm('Delete / reject user ' + a.dataset.del + '?')) return;
+      try { await S.api('users.php', { method: 'POST', body: { delete: a.dataset.del } }); users(); } catch (x) { S.toast(x.message, true); } })); }
+  $('nuAdd').addEventListener('click', async () => {
+    try { await S.api('users.php', { method: 'POST', body: { username: $('nuName').value.trim(), password: $('nuPass').value, role: $('nuRole').value } });
+      $('nuName').value = $('nuPass').value = ''; S.toast('User created'); users(); } catch (x) { S.toast(x.message, true); } });
+  tab(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

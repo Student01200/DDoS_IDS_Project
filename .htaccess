@@ -1,0 +1,2 @@
+# The project folder lives inside htdocs: nothing is served from here except web/ (see web/.htaccess).
+Require all denied

@@ -23,3 +23,16 @@ reports/*
 !reports/.gitkeep
 models/*
 !models/.gitkeep
+
+# local cleanup archive / backups
+_archive_*/
+_backup_core/
+
+web/config.local.php
+*.db
+sensor_spool*
+
+# Small files the project needs to run / reproduce (exceptions to the rules above)
+!random_forest_v3.joblib
+!signature_timeline_*.csv
+!pcap_index*.csv

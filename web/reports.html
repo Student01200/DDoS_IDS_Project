@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDoS Sentry - Reports</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-main: #061325;
+            --bg-sidebar: #0b223c;
+            --bg-card: #0d1e32;
+            --bg-input: #132a47;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --btn-export-bg: rgba(56, 189, 248, 0.15);
+            --btn-export-text: #67e8f9;
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- الشريط الجانبي (Sidebar) --- */
+        .sidebar {
+            width: 240px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 20px 30px 20px;
+        }
+
+        .sidebar-brand svg {
+            width: 24px;
+            height: 26px;
+            fill: none;
+            stroke: var(--accent-blue);
+            stroke-width: 2;
+        }
+
+        .sidebar-brand span {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0 12px;
+        }
+
+        .sidebar-item a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-item a:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-item.active a {
+            background-color: rgba(56, 189, 248, 0.15);
+            color: #4ed0fa;
+            font-weight: 500;
+            border-left: 3px solid var(--accent-blue);
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* --- المحتوى الرئيسي (Main Content) --- */
+        .main-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-export {
+            background-color: var(--btn-export-bg);
+            color: var(--btn-export-text);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-export:hover {
+            background-color: rgba(56, 189, 248, 0.25);
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* --- إعدادات المخطط البياني --- */
+        .historical-chart-container {
+            position: relative;
+            margin-top: 15px;
+        }
+
+        .graph-viewport-large {
+            height: 160px;
+            position: relative;
+            border-left: 1px solid rgba(255, 255, 255, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .axis-y-embedded {
+            position: absolute;
+            left: -35px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .chart-grid-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .grid-line {
+            width: 100%;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            height: 0;
+        }
+
+        /* النطاقات الشفافة الملونة */
+        .zone-overlay {
+            position: absolute;
+            height: 100%;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            z-index: 1;
+        }
+
+        .zone-normal {
+            left: 45%;
+            width: 13.5%;
+            background-color: rgba(16, 185, 129, 0.08);
+            border-left: 1px dashed rgba(16, 185, 129, 0.3);
+            border-right: 1px dashed rgba(16, 185, 129, 0.3);
+            color: var(--accent-green);
+        }
+
+        .zone-attack {
+            left: 67%;
+            width: 10.5%;
+            background-color: rgba(239, 68, 68, 0.08);
+            border-left: 1px dashed rgba(239, 68, 68, 0.3);
+            border-right: 1px dashed rgba(239, 68, 68, 0.3);
+            color: var(--accent-red);
+        }
+
+        .axis-x-large {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* الهيكل السفلي */
+        .reports-bottom-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+        }
+
+        .stats-blocks-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .stat-report-card {
+            background-color: rgba(19, 42, 71, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .stat-card-title {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-card-main {
+            font-size: 22px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .stat-card-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            display: block;
+        }
+
+        /* مخطط الأعمدة الجانبي */
+        .bar-chart-viewport {
+            height: 110px;
+            border-left: 1px solid rgba(255, 255, 255, 0.12);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            padding: 0 10px;
+            position: relative;
+        }
+
+        .bar-chart-y-axis {
+            position: absolute;
+            left: -22px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 26px;
+        }
+
+        .bar-fill {
+            width: 100%;
+            background-color: rgba(56, 189, 248, 0.45);
+            border-top: 2px solid var(--accent-blue);
+            border-radius: 2px 2px 0 0;
+        }
+
+        .bar-mon { height: 25px; }
+        .bar-tue { height: 65px; }
+        .bar-wed { height: 85px; }
+        .bar-thu { height: 32px; }
+        .bar-fri { height: 60px; }
+        .bar-sat { height: 38px; }
+
+        .bar-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .bar-chart-x-labels {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <svg viewBox="0 0 24 28">
+                <path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" />
+                <path d="M7 12H9.5L11 9L13 15L14.5 12H17" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>DDoS Sentry</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item"><a href="#"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li class="sidebar-item"><a href="#"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a></li>
+            <li class="sidebar-item active"><a href="#"><i class="fa-regular fa-file-lines"></i> Reports</a></li>
+            <li class="sidebar-item"><a href="#"><i class="fa-solid fa-gear"></i> Settings</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="header-row">
+            <h1 class="page-title">Reports</h1>
+            <div><select class="btn-export" id="rRange" style="margin-right:10px"><option value="86400">Last 24 hours</option><option value="604800" selected>Last 7 days</option><option value="2592000">Last 30 days</option></select><button class="btn-export" id="exCsv">Export CSV</button></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header-flex">
+                <span class="card-title">Traffic Trend (Historical)</span>
+                <button class="btn-export" data-pdf="1">Export PDF</button>
+            </div>
+
+            <div class="historical-chart-container" style="padding-left: 35px;">
+                <div class="graph-viewport-large">
+                    
+                    <div class="axis-y-embedded">
+                        <span id="hy4">400</span><span id="hy3">300</span><span id="hy2">200</span><span id="hy1">100</span><span>0</span>
+                    </div>
+
+                    <div class="chart-grid-lines">
+                        <div class="grid-line"></div>
+                        <div class="grid-line"></div>
+                        <div class="grid-line"></div>
+                        <div class="grid-line"></div>
+                        <div class="grid-line"></div>
+                    </div>
+
+
+                    <svg width="100%" height="100%" viewBox="0 0 700 160" preserveAspectRatio="none" style="stroke: #33a1ab; stroke-width: 1.2; fill: none; position: absolute; top:0; left:0; z-index: 2;">
+                        <path id="histPath" d="" />
+                    </svg>
+
+                </div>
+
+                <div class="axis-x-large" id="hx"><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span></div>
+            </div>
+        </div>
+
+        <div class="reports-bottom-grid">
+            
+            <div class="card">
+                <div class="card-header-flex" style="margin-bottom: 5px;">
+                    <span class="card-title">Statistics</span>
+                    <button class="btn-export" data-pdf="1">Export PDF</button>
+                </div>
+                <hr style="border: none; border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 15px;">
+                
+                <div class="stats-blocks-row">
+                    <div class="stat-report-card">
+                        <span class="stat-card-title">Normal flows</span>
+                        <span class="stat-card-main" id="sNormal">-</span>
+                        <span class="stat-card-sub">in range</span>
+                    </div>
+                    <div class="stat-report-card">
+                        <span class="stat-card-title">Alerts</span>
+                        <span class="stat-card-main" style="color: #cbd5e1;" id="sAlerts">-</span>
+                        <span class="stat-card-sub" id="sAlertsSub">in range</span>
+                    </div>
+                    <div class="stat-report-card">
+                        <span class="stat-card-title">Anomaly frequency</span>
+                        <span class="stat-card-main" style="font-size: 19px;" id="sFreq">-</span>
+                        <span class="stat-card-sub">alerts per day</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="padding-left: 15px;">
+                <div class="card-header-flex">
+                    <span class="card-title" title="Rolling 24-hour periods, labelled by the day they end">Alerts per Day</span>
+                </div>
+
+                <div style="position: relative; margin-top: 10px; padding-left: 25px;">
+                    <div class="bar-chart-viewport">
+                        <div class="bar-chart-y-axis">
+                            <span id="by4">40</span><span id="by3">30</span><span id="by2">20</span><span id="by1">10</span><span>0</span>
+                        </div>
+                        
+                        <span id="barHost" style="display:contents"></span>
+                    </div>
+                    <div class="bar-chart-x-labels" id="barLabels"></div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+<script src="assets/app.js"></script>
+<script>
+
+(async () => {
+  const S = Sentry, $ = (id) => document.getElementById(id);
+  const sh = (v) => (v >= 1000 ? +(v / 1000).toFixed(1) + 'k' : String(Math.round(v)));
+  await S.boot();
+  const hhmm = (t, long) => { const d = new Date(t * 1000), p = (n) => String(n).padStart(2, '0');
+    return long ? `${p(d.getMonth() + 1)}/${p(d.getDate())}` : `${p(d.getHours())}:${p(d.getMinutes())}`; };
+  async function load() {
+    const range = +$('rRange').value, to = Math.floor(Date.now() / 1000), from = to - range;
+    const d = await S.api(`reports.php?from=${from}&to=${to}`);
+    const pps = d.series.map((r) => r.pps), mx = S.niceMax(Math.max(0, ...pps));
+    ['4', '3', '2', '1'].forEach((k) => ($('hy' + k).textContent = sh(mx * k / 4)));
+    $('histPath').setAttribute('d', S.path(pps, 700, 160, mx));
+    const hx = $('hx').children, long = range > 86400;
+    for (let i = 0; i < 9; i++) { const k = d.series.length ? d.series[Math.round(i * (d.series.length - 1) / 8)] : null; hx[i].textContent = k ? hhmm(k.t, long) : '-'; }
+    const t = d.totals, tr = d.traffic;
+    $('sNormal').textContent = S.num(Math.max(0, tr.flows - tr.flagged)); $('sAlerts').textContent = S.num(t.alerts);
+    $('sFreq').textContent = S.num(t.alerts / Math.max(1, range / 86400));
+    const days = d.by_day.slice(-7), tot = days.map((x) => x.High + x.Medium + x.Low), bm = S.niceMax(Math.max(0, ...tot));
+    ['4', '3', '2', '1'].forEach((k) => ($('by' + k).textContent = sh(bm * k / 4)));
+    $('barHost').innerHTML = days.map((x, i) => `<div class="bar-wrapper" title="High ${x.High} / Medium ${x.Medium} / Low ${x.Low}"><div class="bar-fill" style="height:${Math.round(tot[i] / bm * 104)}px"></div></div>`).join('');
+    $('barLabels').innerHTML = days.map((x) => `<span class="bar-label">${hhmm(x.start + 86399, true)}</span>`).join('');
+  }
+  $('rRange').addEventListener('change', load);
+  $('exCsv').addEventListener('click', () => { const to = Math.floor(Date.now() / 1000); location.href = `api/reports.php?format=csv&from=${to - +$('rRange').value}&to=${to}`; });
+  document.querySelectorAll('[data-pdf]').forEach((b) => b.addEventListener('click', () => window.print()));
+  await load(); setInterval(load, 30000);
+})();
+</script>
+</body>
+</html>

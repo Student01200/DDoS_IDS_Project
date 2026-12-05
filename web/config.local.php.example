@@ -1,0 +1,11 @@
+<?php
+// Copy to web/config.local.php (it is not committed). Apache/XAMPP does not see your terminal's environment variables,
+// so the keys live here. Use long random values; the same flask_key must be given to Flask as DDOS_API_KEY.
+return [
+    'db_dsn'     => 'mysql:host=127.0.0.1;dbname=ddos_sentry;charset=utf8mb4',
+    'db_user'    => 'root',
+    'db_pass'    => '',
+    'flask_url'  => 'http://127.0.0.1:5000',
+    'flask_key'  => 'CHANGE-ME-flask-key',
+    'ingest_key' => 'CHANGE-ME-ingest-key',
+];

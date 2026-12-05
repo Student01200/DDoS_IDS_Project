@@ -1,0 +1,5 @@
+# Only the website itself is public.
+Require all granted
+<FilesMatch "^config\.local\.php">
+    Require all denied
+</FilesMatch>

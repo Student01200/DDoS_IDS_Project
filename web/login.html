@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDoS Sentry - Secure Portal Access</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Orbitron:wght@500;700;900&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 0%, #143960 0%, #061527 50%, #030a14 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            color: #ffffff;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* حاويات شبكة النحل الـ SVG في الخلفية */
+        .hex-grid-container {
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .top-right-grid {
+            top: 0;
+            right: 0;
+            -webkit-mask-image: radial-gradient(circle at top right, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 75%);
+            mask-image: radial-gradient(circle at top right, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 75%);
+        }
+
+        .bottom-left-grid {
+            bottom: 0;
+            left: 0;
+            -webkit-mask-image: radial-gradient(circle at bottom left, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 75%);
+            mask-image: radial-gradient(circle at bottom left, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 75%);
+        }
+
+        .hex-grid-container svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .hexagon {
+            fill: none;
+            stroke-width: 0.8;
+            transition: all 0.8s ease-in-out;
+            opacity: 0.05;
+        }
+
+        .top-right-grid .hexagon { stroke: #38bdf8; }
+        .bottom-left-grid .hexagon { stroke: #10b981; }
+
+        .hexagon.active {
+            opacity: 0.65;
+            filter: drop-shadow(0 0 4px currentColor);
+        }
+
+        /* --- الكود البرمجي الخفي في الخلفية (تمت زيادة الطول وتوضيح الشفافية) --- */
+        .bg-code {
+            position: absolute;
+            right: 6%;
+            top: 22%;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 11.5px;
+            color: #00ffcc;
+            opacity: 0.04; /* تم تقليل الشفافية لزيادة الوضوح والبروز خلف البطاقة */
+            white-space: pre;
+            pointer-events: none;
+            line-height: 1.7;
+            text-align: left;
+            direction: ltr;
+            z-index: 1;
+        }
+
+        /* حاوية البطاقة الكلية */
+        .card-container {
+            position: relative;
+            width: 460px;
+            z-index: 10;
+        }
+
+        .login-card {
+            background: transparent; 
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            width: 100%;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.85);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- هندسة وتنسيق القسم العلوي --- */
+        .card-top-section {
+            padding: 40px 35px 25px 35px;
+            background-image: 
+                radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 0),
+                linear-gradient(to bottom, rgba(40, 44, 52, 0.18), rgba(25, 27, 32, 0.25));
+            background-size: 3px 3px, 100% 100%;
+            backdrop-filter: blur(28px) contrast(115%);
+            -webkit-backdrop-filter: blur(28px) contrast(115%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* حاوية الهيدر لتنظيم الشعار والنصوص من اليسار لليمين */
+        .brand-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 14px; 
+            direction: ltr; 
+        }
+
+        /* الشعار (الدرع المتناسق، الطويل، والمضيء عمودياً) */
+        .brand-logo-svg {
+            width: 44px;
+            height: 50px;
+            fill: none;
+            stroke: #38bdf8;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.6));
+            flex-shrink: 0;
+        }
+
+        /* كتلة النصوص البرمجية */
+        .brand-text-block {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .brand-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1;
+            margin-bottom: 6px;
+            white-space: nowrap;
+        }
+
+        /* السطر الثاني: موازاة حجم وطول الجملة الإجمالي ليتطابق مع السطر العلوي */
+        .brand-subtitle {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11.5px;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            white-space: nowrap;
+            letter-spacing: 1px; 
+            line-height: 1;
+            width: 100%;
+        }
+
+        /* اللون الأصفر البرتقالي للكلمة الأولى */
+        .brand-subtitle .highlight {
+            color: #f59e0b;
+            font-weight: 700;
+        }
+
+        /* باقي مكونات البطاقة */
+        .card-divider {
+            height: 1px;
+            width: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+        }
+
+        .card-bottom-section {
+            padding: 35px 35px 40px 35px;
+            background: rgba(100, 116, 139, 0.06); 
+            backdrop-filter: blur(16px) saturate(105%);
+            -webkit-backdrop-filter: blur(16px) saturate(105%);
+            text-align: center;
+        }
+
+        .card-container::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 16px;
+            padding: 1px;
+            background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.6) 0%, transparent 40%),
+                        radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.6) 0%, transparent 40%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .user-avatar-wrapper {
+            margin-bottom: 25px;
+        }
+
+        .user-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 26px;
+            background: rgba(15, 23, 42, 0.85);
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+            direction: ltr;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            background: rgba(10, 11, 18, 0.93); 
+            border-radius: 8px;
+            outline: none;
+            color: #ffffff;
+            font-size: 15px;
+        }
+
+        .input-group input.username-glow {
+            border: 2px solid #10b981;
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+        }
+        .input-group input.username-glow + i { color: #10b981; }
+
+        .input-group input.password-glow {
+            border: 2px solid #06b6d4;
+            box-shadow: 0 0 14px rgba(6, 182, 212, 0.4);
+        }
+        .input-group input.password-glow + i { color: #06b6d4; }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #059669;
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 25px;
+            font-family: 'Orbitron', sans-serif;
+            box-shadow: inset 0 0 14px rgba(52, 211, 153, 0.8), 0 4px 15px rgba(5, 150, 105, 0.3);
+        }
+
+        .links-container {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .links-container a {
+            color: #38bdf8;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .footer-status {
+            position: absolute;
+            bottom: 25px;
+            left: 35px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #a7f3d0;
+            z-index: 10;
+            direction: ltr;
+        }
+
+        .footer-copyright {
+            position: absolute;
+            bottom: 25px;
+            right: 35px;
+            font-size: 12px;
+            color: #94a3b8;
+            direction: ltr;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hex-grid-container top-right-grid">
+        <svg id="grid-tr" viewBox="0 0 300 300"></svg>
+    </div>
+
+    <div class="hex-grid-container bottom-left-grid">
+        <svg id="grid-bl" viewBox="0 0 300 300"></svg>
+    </div>
+
+    <div class="bg-code">
+import { firewall, antiDDoS, crypto } from 'sentry-core';
+
+class PortalAuthentication {
+    constructor() {
+        this.status = "INITIALIZING";
+        this.maxAttempts = 3;
+    }
+
+    async initAuthentication(request) {
+        const secureToken = firewall.intercept(request);
+        const trafficSignature = antiDDoS.analyzeSignature(request);
+
+        if (!secureToken || trafficSignature.isMalicious) {
+            console.error("ALERT: Threat detected. Access Denied.");
+            this.status = "BLOCKED";
+            return null;
+        }
+
+        this.status = "CONNECTED";
+        return crypto.decrypt(secureToken);
+    }
+
+    verifySession(session) {
+        return session.isValid && session.expiry > Date.now();
+    }
+}
+    </div>
+
+    <div class="card-container">
+        <div class="login-card">
+            
+            <div class="card-top-section">
+                <div class="brand-wrapper">
+                    
+                    <svg class="brand-logo-svg" viewBox="0 0 24 24">
+                        <path d="M12 22.5C12 22.5 21.5 18 21.5 11.5V4L12 1L2.5 4V11.5C2.5 18 12 22.5 12 22.5Z" />
+                        <path d="M6 11.5H8.5L10 8L12 15L13.5 11.5H18" stroke-width="1.6" />
+                    </svg>
+
+                    <div class="brand-text-block">
+                        <div class="brand-name">DDoS Sentry</div>
+                        <div class="brand-subtitle"><span class="highlight">SECURE</span> PORTAL ACCESS</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="card-divider"></div>
+
+            <div class="card-bottom-section">
+                <div class="user-avatar-wrapper">
+                    <div class="user-avatar"><i class="fa-regular fa-user"></i></div>
+                </div>
+
+                <form id="loginForm" dir="rtl" autocomplete="on">
+                    <div class="input-group">
+                        <input type="text" id="u" name="username" class="username-glow" placeholder="Username" autocomplete="username" required>
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="p" name="password" class="password-glow" placeholder="Password" autocomplete="current-password" required>
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <button type="submit" id="loginBtn" class="login-btn">LOGIN</button>
+                    <div id="loginError" role="alert" style="min-height:22px;margin-top:14px;color:#fca5a5;font-size:13.5px;direction:ltr"></div>
+                </form>
+
+                <div class="links-container">
+                    <a href="#" id="forgot">Forgot Password?</a>
+                    <a href="register.html">Create an account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-status">
+        <i class="fa-solid fa-circle-nodes" id="srvIcon"></i><span id="srvText">Status: checking server...</span>
+    </div>
+    <div class="footer-copyright">&copy; 2026 DDoS Sentry Inc.</div>
+
+    <script>
+        function generateHexGrid(svgId) {
+            const svg = document.getElementById(svgId);
+            const hexRadius = 14; 
+            const hexHeight = hexRadius * Math.sqrt(3);
+            const hexWidth = hexRadius * 2;
+            const horizDist = hexWidth * 0.75;
+            const vertDist = hexHeight;
+
+            let pathsHtml = '';
+            
+            for (let r = 0; r < 15; r++) {
+                for (let c = 0; c < 15; c++) {
+                    let x = c * horizDist;
+                    let y = r * vertDist + (c % 2 === 0 ? 0 : vertDist / 2);
+                    
+                    let points = [];
+                    for (let i = 0; i < 6; i++) {
+                        let angle = (i * 60) * Math.PI / 180;
+                        points.push(`${x + hexRadius * Math.cos(angle)},${y + hexRadius * Math.sin(angle)}`);
+                    }
+                    pathsHtml += `<path class="hexagon" d="M ${points.join(' L ')} Z" />`;
+                }
+            }
+            svg.innerHTML = pathsHtml;
+        }
+
+        generateHexGrid('grid-tr');
+        generateHexGrid('grid-bl');
+
+        function animateGrid(svgId) {
+            const hexagons = document.querySelectorAll(`#${svgId} .hexagon`);
+            
+            setInterval(() => {
+                let randomIndex = Math.floor(Math.random() * hexagons.length);
+                hexagons[randomIndex].classList.add('active');
+
+                setTimeout(() => {
+                    hexagons[randomIndex].classList.remove('active');
+                }, 3500);
+
+            }, 60); 
+        }
+
+        animateGrid('grid-tr');
+        animateGrid('grid-bl');
+    </script>
+<script>
+(function () {
+  const err = document.getElementById('loginError'), btn = document.getElementById('loginBtn');
+  fetch('api/me.php', { credentials: 'same-origin' }).then((r) => {   // reachable server (401 = reachable, not logged in)
+    const ok = r.status === 200 || r.status === 401;
+    document.getElementById('srvText').textContent = ok ? 'Status: Server reachable' : 'Status: Server error';
+    if (r.status === 200) location.href = 'dashboard.html';
+    document.getElementById('srvIcon').style.color = ok ? '#10b981' : '#f87171';
+  }).catch(() => { document.getElementById('srvText').textContent = 'Status: Server unreachable';
+                   document.getElementById('srvIcon').style.color = '#f87171'; });
+  document.getElementById('forgot').addEventListener('click', (e) => { e.preventDefault();
+    err.style.color = '#fcd34d'; err.textContent = 'Passwords are reset by the system administrator.'; });
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); err.style.color = '#fca5a5'; err.textContent = ''; btn.disabled = true;
+    try {
+      const r = await fetch('api/login.php', { method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: document.getElementById('u').value.trim(), password: document.getElementById('p').value }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) { location.href = 'dashboard.html'; return; }
+      err.textContent = d.error || 'Login failed';
+    } catch (x) { err.textContent = 'Server unreachable'; }
+    btn.disabled = false;
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDoS Sentry - Alerts Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-main: #061325;
+            --bg-sidebar: #0b223c;
+            --bg-card: #0d1e32;
+            --bg-input: #132a47;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-orange: #f59e0b;
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- 1. الشريط الجانبي (Sidebar) --- */
+        .sidebar {
+            width: 240px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 20px 30px 20px;
+        }
+
+        .sidebar-brand svg {
+            width: 24px;
+            height: 26px;
+            fill: none;
+            stroke: var(--accent-blue);
+            stroke-width: 2;
+        }
+
+        .sidebar-brand span {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0 12px;
+        }
+
+        .sidebar-item a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-item a:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* النمط الخاص بالصفحة النشطة (Alerts حالياً) كما بالصورة */
+        .sidebar-item.active a {
+            background-color: rgba(56, 189, 248, 0.15);
+            color: #4ed0fa;
+            font-weight: 500;
+            border-left: 3px solid var(--accent-blue);
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* --- المحتوى الرئيسي (Main Content) --- */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* لوحة البيانات والجدول الإجمالية */
+        .dashboard-container {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* --- 2. قسم الفلاتر (Filters Section) --- */
+        .filters-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .filters-left {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filters-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .inputs-container {
+            display: flex;
+            gap: 12px;
+        }
+
+        .filter-select {
+            background-color: var(--bg-input);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            outline: none;
+            font-size: 13px;
+            min-width: 150px;
+            cursor: pointer;
+        }
+
+        .btn-filters-panel {
+            background-color: rgba(56, 189, 248, 0.2);
+            color: var(--accent-blue);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-filters-panel:hover {
+            background-color: rgba(56, 189, 248, 0.3);
+        }
+
+        /* --- تقسيم الشاشة: الجدول + لوحة التفاصيل --- */
+        .data-layout {
+            display: flex;
+            gap: 20px;
+        }
+
+        /* قسم الجدول */
+        .table-section {
+            flex: 2;
+            overflow-x: auto;
+        }
+
+        .alerts-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .alerts-table th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 12px 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .alerts-table td {
+            padding: 14px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            color: #cbd5e1;
+        }
+
+        /* الـ Row المحدد في الصورة */
+        .alerts-table tr.selected-row {
+            background-color: rgba(56, 189, 248, 0.12);
+        }
+        .alerts-table tr.selected-row td {
+            color: #38bdf8;
+        }
+
+        /* ألوان حالات الخطورة والإجراءات */
+        .severity-high { color: var(--accent-red) !important; font-weight: 500; }
+        .severity-medium { color: var(--accent-orange) !important; font-weight: 500; }
+        .severity-low { color: #a3e635 !important; }
+
+        .action-mitigated { color: var(--accent-green) !important; }
+        .action-flagged { color: #f87171 !important; }
+
+        /* الترقيم السفلي (Pagination) */
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .pagination-arrows {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .pagination-arrows i {
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .page-num {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* --- 3. لوحة التفاصيل الجانبية (Details Panel) --- */
+        .details-panel {
+            flex: 1;
+            background-color: rgba(11, 34, 60, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 320px;
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .details-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            color: #94a3b8;
+        }
+
+        .logs-section {
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+        }
+
+        .logs-title {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .logs-content {
+            font-family: monospace;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.6;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <svg viewBox="0 0 24 28">
+                <path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" />
+                <path d="M7 12H9.5L11 9L13 15L14.5 12H17" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>DDoS Sentry</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item"><a href="#"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li class="sidebar-item active"><a href="#"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a></li>
+            <li class="sidebar-item"><a href="#"><i class="fa-solid fa-file-contract"></i> Reports</a></li>
+            <li class="sidebar-item"><a href="#"><i class="fa-solid fa-gear"></i> Settings</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <h1 class="page-title">Alerts</h1>
+
+        <div class="dashboard-container">
+            <div class="filters-wrapper">
+                <div class="filters-left">
+                    <span class="filters-title">Filters</span>
+                    <div class="inputs-container">
+                        <select class="filter-select" id="fRange"><option value="0">All time</option><option value="3600">Last hour</option><option value="86400">Last 24 hours</option><option value="604800">Last 7 days</option></select>
+                        <select class="filter-select" id="fSev"><option value="">Severity: All</option><option>High</option><option>Medium</option><option>Low</option></select>
+                        <select class="filter-select" id="fStatus"><option value="">Status: All</option><option>New</option><option>Acknowledged</option><option>Resolved</option></select>
+                        <input class="filter-select" id="fQ" type="search" placeholder="IP or attack type" style="min-width:150px">
+                    </div>
+                </div>
+                <button class="btn-filters-panel" id="fReset">Reset Filters</button>
+            </div>
+
+            <div class="data-layout">
+                
+                <div class="table-section">
+                    <table class="alerts-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp <i class="fa-solid fa-caret-up"></i></th>
+                                <th>Attack Vector Type</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rows"><tr><td colspan="4">Loading...</td></tr></tbody>
+                    </table>
+
+                    <div class="pagination">
+                        <span id="pgInfo">-</span>
+                        <div class="pagination-arrows">
+                            <i class="fa-solid fa-chevron-left" id="pgPrev" style="cursor:pointer"></i>
+                            <span class="page-num" id="pgNum">1</span>
+                            <i class="fa-solid fa-chevron-right" id="pgNext" style="cursor:pointer"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="details-panel">
+                    <div class="panel-title">Details Panel</div>
+                    <div class="details-list" id="detList"><div>Select an alert to see its details.</div></div>
+                    <div id="detActions" style="margin:12px 0 4px"></div>
+                    <div class="logs-section">
+                        <div class="logs-title">Detected Type Mix (flows)</div>
+                        <div class="logs-content" id="detMix">-</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+<script src="assets/app.js"></script>
+<script>
+
+(async () => {
+  const S = Sentry, $ = (id) => document.getElementById(id);
+  const me = await S.boot();
+  const st = { page: 1, sel: null, pages: 1 };
+  const sevCls = { High: 'severity-high', Medium: 'severity-medium', Low: 'severity-low' };
+  function query() {
+    const q = new URLSearchParams({ page: st.page, per_page: 8 });
+    if ($('fSev').value) q.set('severity', $('fSev').value);
+    if ($('fStatus').value) q.set('status', $('fStatus').value);
+    if ($('fQ').value.trim()) q.set('q', $('fQ').value.trim());
+    const r = +$('fRange').value; if (r) q.set('from', Math.floor(Date.now() / 1000) - r);
+    return q.toString();
+  }
+  async function load() {
+    const d = await S.api('alerts.php?' + query());
+    st.pages = Math.max(1, d.pages);
+    $('rows').innerHTML = d.items.length ? d.items.map((a) => `<tr data-id="${a.id}" class="${a.id == st.sel ? 'selected-row' : ''}" style="cursor:pointer">
+        <td>${S.fmtTime(a.window_start)}</td><td>${S.esc(a.attack_type)}</td><td class="${sevCls[a.severity]}">${a.severity}</td>
+        <td class="${a.status === 'New' ? 'action-flagged' : 'action-mitigated'}">${a.status}</td></tr>`).join('')
+      : '<tr><td colspan="4">No alerts match these filters.</td></tr>';
+    const from = d.total ? (d.page - 1) * d.per_page + 1 : 0, to = Math.min(d.total, d.page * d.per_page);
+    $('pgInfo').textContent = `Showing ${from} to ${to} of ${d.total}`; $('pgNum').textContent = d.page + ' / ' + st.pages;
+    $('rows').querySelectorAll('tr[data-id]').forEach((tr) => tr.addEventListener('click', () => show(+tr.dataset.id)));
+  }
+  async function show(id) {
+    st.sel = id; $('rows').querySelectorAll('tr').forEach((t) => t.classList.toggle('selected-row', t.dataset.id == id));
+    const a = await S.api('alerts.php?id=' + id);
+    $('detList').innerHTML = [
+      ['Target', a.dst_ip], ['Attack type', a.attack_type], ['Family', a.family],
+      ['Type confidence', (a.type_confidence * 100).toFixed(1) + '%'],
+      ['Flagged flows', `${S.num(a.flagged)} of ${S.num(a.flows)} (${(a.share * 100).toFixed(1)}%)`],
+      ['Sources', a.sources], ['Packets', S.num(a.packets)], ['Window start', S.fmtTime(a.window_start)],
+      ['Severity', a.severity], ['Status', a.status], ['Model', a.model_version]]
+      .map(([k, v]) => `<div><span style="color:#94a3b8">${k}:</span> ${S.esc(v)}</div>`).join('');
+    $('detMix').innerHTML = Object.entries(a.type_mix || {}).map(([k, v]) => `${S.esc(k)}: ${S.num(v)}`).join('<br>') || '-';
+    $('detActions').innerHTML = me.user.role === 'admin' ? ['Acknowledged', 'Resolved'].filter((x) => x !== a.status).map((x) =>
+      `<button data-s="${x}" style="margin-right:8px;padding:6px 12px;border-radius:6px;border:1px solid rgba(56,189,248,.5);background:transparent;color:#38bdf8;cursor:pointer">Mark ${x}</button>`).join('') : '';
+    $('detActions').querySelectorAll('button').forEach((b) => b.addEventListener('click', async () => {
+      try { await S.api('alerts.php', { method: 'POST', body: { id, status: b.dataset.s } }); S.toast('Status updated'); await load(); show(id); }
+      catch (e) { S.toast(e.message, true); } }));
+  }
+  ['fRange', 'fSev', 'fStatus'].forEach((i) => $(i).addEventListener('change', () => { st.page = 1; load(); }));
+  let tm; $('fQ').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { st.page = 1; load(); }, 300); });
+  $('fReset').addEventListener('click', () => { $('fRange').value = '0'; $('fSev').value = ''; $('fStatus').value = ''; $('fQ').value = ''; st.page = 1; load(); });
+  $('pgPrev').addEventListener('click', () => { if (st.page > 1) { st.page--; load(); } });
+  $('pgNext').addEventListener('click', () => { if (st.page < st.pages) { st.page++; load(); } });
+  await load();
+  const want = new URLSearchParams(location.search).get('id'); if (want) show(+want);
+  setInterval(load, 10000);
+})();
+</script>
+</body>
+</html>

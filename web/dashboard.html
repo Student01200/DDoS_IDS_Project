@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDoS Sentry - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-main: #061325;
+            --bg-sidebar: #0b223c;
+            --bg-card: #0d1e32;
+            --bg-input: #132a47;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-orange: #f59e0b;
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- 1. الشريط الجانبي (Sidebar) --- */
+        .sidebar {
+            width: 240px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 20px 30px 20px;
+        }
+
+        .sidebar-brand svg {
+            width: 24px;
+            height: 26px;
+            fill: none;
+            stroke: var(--accent-blue);
+            stroke-width: 2;
+        }
+
+        .sidebar-brand span {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0 12px;
+        }
+
+        .sidebar-item a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-item a:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-item.active a {
+            background-color: rgba(56, 189, 248, 0.15);
+            color: #4ed0fa;
+            font-weight: 500;
+            border-left: 3px solid var(--accent-blue);
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* --- المحتوى الرئيسي (Main Content) --- */
+        .main-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* تخطيط شبكة لوحة البيانات */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .grid-left, .grid-right {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* تصميم الكروت العام */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* صف المؤشرات العلوية الثلاثة */
+        .top-stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .status-huge {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--accent-green);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .pulse-svg {
+            width: 100%;
+            height: 40px;
+            stroke: var(--accent-green);
+            stroke-width: 1.5;
+            fill: none;
+        }
+
+        .anomaly-value {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--accent-orange);
+        }
+
+        /* --- تحديث قسم المخططات المزدوجة (Total Traffic) --- */
+        .traffic-chart-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chart-tabs {
+            display: flex;
+            background-color: var(--bg-input);
+            padding: 2px;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+
+        .chart-tab {
+            padding: 4px 10px;
+            border-radius: 4px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .chart-tab.active {
+            background-color: rgba(56, 189, 248, 0.2);
+            color: var(--accent-blue);
+        }
+
+        /* حاوية المخططين المشتركة */
+        .charts-split-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-top: 10px;
+        }
+
+        .chart-block {
+            display: flex;
+            position: relative;
+        }
+
+        /* المحور الرأسي الجانبي للنصوص (Y-Axis) */
+        .axis-y-labels {
+            width: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-align: right;
+            padding-right: 8px;
+        }
+
+        .axis-y-title-rotated {
+            position: absolute;
+            left: -35px;
+            top: 45%;
+            transform: rotate(-90deg);
+            font-size: 10px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        /* منطقة الرسم البياني الفعلية */
+        .graph-viewport {
+            flex: 1;
+            height: 110px;
+            position: relative;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* منطقة البينين الخضراء الشفافة للمخطط الأول */
+        .benign-highlight-zone {
+            position: absolute;
+            left: 38%;
+            width: 18%;
+            height: 100%;
+            background-color: rgba(16, 185, 129, 0.07);
+            border-left: 1px dashed rgba(16, 185, 129, 0.25);
+            border-right: 1px dashed rgba(16, 185, 129, 0.25);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 4px;
+            font-size: 11px;
+            color: var(--accent-green);
+            font-weight: 500;
+        }
+
+        /* المحور الأفقي الزمني السفلي (X-Axis) */
+        .axis-x-labels {
+            display: flex;
+            justify-content: space-between;
+            padding-left: 40px;
+            margin-top: 4px;
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        /* قوائم التنبيهات والتقارير الجانبية */
+        .list-items-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .list-row-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .alert-item-box {
+            border-left: 3px solid var(--accent-blue);
+            padding-left: 10px;
+        }
+        .alert-item-box.danger {
+            border-left-color: var(--accent-red);
+            background: rgba(239, 68, 68, 0.05);
+            padding: 6px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .muted-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* الجزء السفلي للتقارير والإدارة */
+        .bottom-section-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 20px;
+        }
+
+        .report-mini-blocks {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .mini-block {
+            background-color: var(--bg-input);
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .mini-block-num {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .mini-block-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* إعدادات المدير System Admin */
+        .admin-link-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .admin-link-row:hover {
+            color: var(--accent-blue);
+        }
+        .admin-link-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <svg viewBox="0 0 24 28">
+                <path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" />
+                <path d="M7 12H9.5L11 9L13 15L14.5 12H17" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>DDoS Sentry</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item active"><a href="#"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+            <li class="sidebar-item"><a href="#"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a></li>
+            <li class="sidebar-item"><a href="#"><i class="fa-solid fa-file-contract"></i> Reports</a></li>
+            <li class="sidebar-item"><a href="#"><i class="fa-solid fa-gear"></i> Settings</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <h1 class="page-title">Dashboard</h1>
+
+        <div class="dashboard-grid">
+            
+            <div class="grid-left">
+                
+                <div class="top-stats-row">
+                    <div class="card stat-box">
+                        <div class="card-header-flex">
+                            <span class="card-title">System Status</span>
+                            <span class="status-dot" id="statusDot"></span>
+                        </div>
+                        <span class="status-huge" id="statusText">...</span>
+                    </div>
+
+                    <div class="card stat-box">
+                        <span class="card-title" style="margin-bottom: 5px;">Incoming Traffic (pps) <b id="ppsNow" style="color:#e2e8f0;margin-left:6px">-</b></span>
+                        <svg class="pulse-svg" viewBox="0 0 200 40">
+                            <path id="ppsSpark" d="" />
+                        </svg>
+                    </div>
+
+                    <div class="card stat-box">
+                        <div class="card-header-flex">
+                            <span class="card-title" title="Share of flows flagged as attack in the last 60 s">Flagged-Flow Ratio</span>
+                            <span class="anomaly-value" id="ratioText">-</span>
+                        </div>
+                        <svg width="100%" height="40" fill="#f59e0b" id="ratioBars"></svg>
+                    </div>
+                </div>
+
+                <div class="card traffic-chart-card">
+                    <div class="card-header-flex">
+                        <span class="card-title" style="color: #fff; font-size: 15px;">Total Traffic (pps)</span>
+                        <div class="chart-tabs">
+                            <div class="chart-tab" id="tabHist">Historical</div>
+                            <div class="chart-tab active">Real time</div>
+                        </div>
+                    </div>
+
+                    <div class="charts-split-container">
+                        
+                        <div>
+                            <div class="chart-block">
+                                <div class="axis-y-title-rotated" style="display:none"></div>
+                                <div class="axis-y-labels">
+                                    <span id="y1_4">400</span><span id="y1_3">300</span><span id="y1_2">200</span><span id="y1_1">100</span><span>0</span>
+                                </div>
+                                <div class="graph-viewport">
+                                                                        <svg width="100%" height="100%" viewBox="0 0 500 100" preserveAspectRatio="none" style="stroke: #3aaab2; stroke-width: 1.5; fill: none;">
+                                        <path id="trafficPath" d="" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="axis-x-labels" id="xl1"><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span></div>
+                        </div>
+
+                        <div>
+                            <div style="font-size:11px;color:#94a3b8;margin:2px 0 4px 36px">Flagged flows (attack-classified) per second</div>
+                            <div class="chart-block">
+                                <div class="axis-y-title-rotated" style="display:none"></div>
+                                <div class="axis-y-labels">
+                                    <span id="y2_2">0</span><span id="y2_1">0</span><span>0</span>
+                                </div>
+                                <div class="graph-viewport">
+                                    <svg width="100%" height="100%" viewBox="0 0 500 100" preserveAspectRatio="none" style="stroke: #ef4444; stroke-width: 1.8; fill: none;">
+                                        <path id="flagPath" d="" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="axis-x-labels" id="xl2"><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span></div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="bottom-section-grid">
+                    <div class="card">
+                        <span class="card-title">Reports Overview</span>
+                        <div class="report-mini-blocks">
+                            <div class="mini-block">
+                                <div class="mini-block-num" id="mFlows">-</div>
+                                <div class="mini-block-label">Flows (last hour)</div>
+                            </div>
+                            <div class="mini-block">
+                                <div class="mini-block-num" style="color: var(--accent-blue);" id="mAlerts">-</div>
+                                <div class="mini-block-label">Alerts (24 h)</div>
+                            </div>
+                            <div class="mini-block">
+                                <div class="mini-block-num" id="mFlagged">-</div>
+                                <div class="mini-block-label">Flagged flows (1 h)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <span class="card-title">Alerts by Attack Type (24 h)</span>
+                        <div class="list-items-wrapper" id="typeList"><div class="list-row-item"><span>-</span></div></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="grid-right">
+                
+                <div class="card">
+                    <span class="card-title" style="color: #fff; font-size: 15px; display: block; margin-bottom: 12px;">Recent Alerts</span>
+                    <div class="list-items-wrapper" id="recentList"><div class="list-row-item"><span>No alerts</span></div></div>
+                </div>
+
+                <div class="card">
+                    <span class="card-title" style="color: #fff; font-size: 15px; display: block; margin-bottom: 12px;">Alerts by Severity (24 h)</span>
+                    <div class="list-items-wrapper" id="sevList"></div>
+                </div>
+
+                <div class="card">
+                    <span class="card-title" style="color: #fff; font-size: 15px; display: block; margin-bottom: 10px;">System Admin</span>
+                    <div class="admin-link-row">
+                        <a href="settings.html#model" class="admin-link-left" style="color:inherit;text-decoration:none"><i class="fa-solid fa-sliders"></i> Model Parameters</a>
+                        <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: var(--text-secondary)"></i>
+                    </div>
+                    <div class="admin-link-row">
+                        <a href="settings.html#alerts" class="admin-link-left" style="color:inherit;text-decoration:none"><i class="fa-solid fa-triangle-exclamation"></i> Alert Triggers</a>
+                        <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: var(--text-secondary)"></i>
+                    </div>
+                    <div class="admin-link-row">
+                        <a href="settings.html#access" class="admin-link-left" style="color:inherit;text-decoration:none"><i class="fa-solid fa-user-shield"></i> Admin Access Control</a>
+                        <i class="fa-solid fa-chevron-right" style="font-size: 11px; color: var(--text-secondary)"></i>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+<script src="assets/app.js"></script>
+<script>
+
+(async () => {
+  const S = Sentry, $ = (id) => document.getElementById(id);
+  const sh = (v) => (v >= 1000 ? +(v / 1000).toFixed(1) + 'k' : String(Math.round(v)));
+  await S.boot();
+  $('tabHist').addEventListener('click', () => (location.href = 'reports.html'));
+  const COL = { High: '#ef4444', Medium: '#f59e0b', Low: '#22c55e' };
+  const hhmm = (t) => { const d = new Date(t * 1000); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  function labels(id, tr) { const el = $(id).children; for (let i = 0; i < 7; i++) {
+      const k = tr.length ? tr[Math.round(i * (tr.length - 1) / 6)] : null; el[i].textContent = k ? hhmm(k.ts) : '-'; } }
+  async function tick() {
+    let d; try { d = await S.api('stats.php'); } catch (e) { $('statusText').textContent = 'Offline'; return; }
+    const st = d.status, col = st === 'Under attack' ? '#ef4444' : st === 'Normal' ? '#22c55e' : '#94a3b8';
+    $('statusText').textContent = st; $('statusText').style.color = col; $('statusDot').style.background = col;
+    const tr = d.traffic.slice(-120), pps = tr.map((r) => r.pps), fl = tr.map((r) => r.flagged);
+    $('ppsNow').textContent = pps.length ? S.num(pps[pps.length - 1]) : '-';
+    $('ppsSpark').setAttribute('d', S.path(pps.slice(-40), 200, 40));
+    const m1 = S.niceMax(Math.max(0, ...pps)), m2 = S.niceMax(Math.max(0, ...fl));
+    ['4', '3', '2', '1'].forEach((k) => ($('y1_' + k).textContent = sh(m1 * k / 4)));
+    $('y2_2').textContent = sh(m2); $('y2_1').textContent = sh(m2 / 2);
+    $('trafficPath').setAttribute('d', S.path(pps, 500, 100, m1)); $('flagPath').setAttribute('d', S.path(fl, 500, 100, m2));
+    labels('xl1', tr); labels('xl2', tr);
+    const last = tr.slice(-60), sf = last.reduce((a, r) => a + r.flagged, 0), sn = last.reduce((a, r) => a + r.flows, 0);
+    const ratio = sn ? sf / sn : 0; $('ratioText').textContent = !sn ? 'n/a' : ratio < 0.05 ? 'Low' : ratio < 0.3 ? 'Medium' : 'High';
+    $('ratioText').title = (ratio * 100).toFixed(1) + '% of flows flagged';
+    $('ratioBars').innerHTML = tr.slice(-6).map((r, i) => { const h = Math.max(3, Math.round((r.flows ? r.flagged / r.flows : 0) * 36));
+      return `<rect x="${i * 8}" y="${40 - h}" width="4" height="${h}" opacity="${0.4 + i * 0.1}"/>`; }).join('');
+    $('mFlows').textContent = S.num(tr.reduce((a, r) => a + r.flows, 0)); $('mFlagged').textContent = S.num(tr.reduce((a, r) => a + r.flagged, 0));
+    $('mAlerts').textContent = S.num(d.alerts_24h.total);
+    $('typeList').innerHTML = d.type_distribution.length ? d.type_distribution.map((t) =>
+      `<div class="list-row-item"><span>${S.esc(t.attack_type)}</span><span class="muted-time">${t.n}</span></div>`).join('')
+      : '<div class="list-row-item"><span>No alerts in the last 24 h</span></div>';
+    $('sevList').innerHTML = ['High', 'Medium', 'Low'].map((k) =>
+      `<div class="list-row-item"><span style="color:${COL[k]}">${k}</span><span class="muted-time">${d.alerts_24h[k.toLowerCase()]}</span></div>`).join('');
+    $('recentList').innerHTML = d.recent_alerts.length ? d.recent_alerts.map((a) =>
+      `<a href="alerts.html?id=${a.id}" style="text-decoration:none;color:inherit"><div class="list-row-item alert-item-box ${a.severity === 'High' ? 'danger' : ''}">
+        <div><strong style="color:${a.severity === 'High' ? '#ef4444' : 'inherit'}">${S.esc(a.attack_type)}</strong>
+        <span class="muted-time">${S.esc(a.dst_ip)} &middot; ${S.ago(a.window_start)}</span></div>
+        <span style="color:${COL[a.severity]}">${S.num(a.flagged)} flows</span></div></a>`).join('')
+      : '<div class="list-row-item"><span>No alerts</span></div>';
+  }
+  tick(); setInterval(tick, 5000);
+})();
+</script>
+</body>
+</html>

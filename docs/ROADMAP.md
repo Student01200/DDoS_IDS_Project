@@ -1,6 +1,6 @@
 # DDoS IDS: Completion roadmap / خارطة إكمال المشروع
 
-**Status:** This package is a reviewed **starter**, not a finished IDS. All `legacy/` scripts are preserved. Do not treat model scores as deployment performance until feature parity and leakage audits pass.
+**Status (2026-12-05):** working pipeline (sensor, Flask, PHP backend, dashboard) with model v3 adopted; evaluation phases below are still open. Old scripts were archived outside git. Do not treat model scores as deployment performance until feature parity and leakage audits pass.
 
 ## Phase 0 — Baseline inventory (0.5–1 day)
 - Confirm which folder is the source of truth and commit ID; inventory raw data, labels, scripts, model artifacts and frontend in a separate repository if necessary.
