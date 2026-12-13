@@ -14,7 +14,7 @@ import pandas as pd
 sys.path.insert(0, str(Path.cwd()))
 import extract_flow_features_v5_modes as v5  # noqa: E402
 
-PROJECT = Path(r"C:\Users\GoldenTech\Desktop\Github_DDoS_IDS_Project")  # عدّل إن لزم
+PROJECT = Path(__file__).resolve().parent
 
 ap = argparse.ArgumentParser()
 ap.add_argument("pcap")
@@ -27,13 +27,13 @@ ap.add_argument("--swap-flags", action="store_true",
                 help="WHAT-IF only: for TCP flows set ACK:=physical SYN presence and SYN:=0 (mimics CSV Syn rows)")
 ap.add_argument("--round-us", action="store_true")
 ap.add_argument("--flag-mode", default="binary", choices=["binary", "csv"])
+ap.add_argument("--model", default="random_forest_v3.joblib")
 a = ap.parse_args()
 v5.ROUND_US = a.round_us
 
-model_path = next((d / "random_forest_20_features.joblib" for d in [Path.cwd(), PROJECT, PROJECT / "legacy"]
-                   if (d / "random_forest_20_features.joblib").is_file()), None)
+model_path = next((d / a.model for d in [Path.cwd(), PROJECT] if (d / a.model).is_file()), None)
 if model_path is None:
-    sys.exit("ERROR: random_forest_20_features.joblib not found (edit PROJECT)")
+    sys.exit(f"ERROR: {a.model} not found in the current folder or the project folder")
 saved = joblib.load(model_path)
 model, feats_list = saved["model"], list(saved["features"])
 
