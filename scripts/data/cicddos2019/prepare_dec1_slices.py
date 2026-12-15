@@ -4,7 +4,7 @@ Prepares test slices from the TRAINING day (2018-12-01) so we can check, with ra
 Nothing is extracted: it indexes the first packet of every member of the four PCAP zips, finds the CSV<->PCAP clock
 offset automatically (looks for the attacker 172.16.0.5), cuts one 60 s / <=150k-packet slice per attack into
 dec_<name>.pcap and writes dec_<name>.csv = official CICFlowMeter rows of that span (one pass over the CSVs).
-Writes pcap_index_dec1.csv. Edit the paths below if needed. Re-running skips existing slices."""
+Writes pcap_index_dec1.csv. Paths are given on the command line. Re-running skips existing slices."""
 import csv
 import io
 import struct
@@ -17,10 +17,10 @@ from pathlib import Path
 import pandas as pd
 from scapy.all import IP, PcapReader
 
-PCAP_ZIPS = sys.argv[1].split(";") if len(sys.argv) > 1 else [
-    r"D:\PCAP-01-12_0-0249.zip", r"D:\PCAP-01-12_0250-0499.zip",
-    r"D:\PCAP-01-12_0500-0749(1).zip", r"D:\PCAP-01-12_0750-0818.zip"]
-CSV_SRC = sys.argv[2] if len(sys.argv) > 2 else r"D:\CSV-01-12"      # folder with the csv files (or a .zip)
+if len(sys.argv) < 3:
+    sys.exit('usage: python prepare_dec1_slices.py "PCAP-01-12_0-0249.zip;PCAP-01-12_0250-0499.zip;..." CSV-01-12_FOLDER_OR_ZIP')
+PCAP_ZIPS = sys.argv[1].split(";")
+CSV_SRC = sys.argv[2]      # folder with the csv files (or a .zip)
 DAY = "2018-12-01"
 ATTACKER = "172.16.0.5"
 MAX_PACKETS = 150000

@@ -1,5 +1,8 @@
 """
-extract_flow_features_v5.py  -  V4 is NOT modified; this is a separate file.
+ddos_sentry.features.extractor - packets -> flows -> the 20 features. The same code builds training data and live flows.
+Command line:  python -m ddos_sentry.features.extractor --pcap FILE --output features.csv
+
+History: this was extract_flow_features_v5_modes.py.
 
 Differences from V4 (all optional, defaults keep V4 behaviour unless noted):
   --fin-mode   none|first     (default none  = V4)  close flow at the first FIN
@@ -21,14 +24,7 @@ import numpy as np
 import pandas as pd
 from scapy.all import PcapReader, IP, TCP, UDP
 
-FEATURES = [
-    "Flow Duration", "Total Fwd Packets", "Total Backward Packets",
-    "Total Length of Fwd Packets", "Total Length of Bwd Packets",
-    "Flow IAT Mean", "Packet Length Mean", "SYN Flag Count", "ACK Flag Count",
-    "Protocol", "Fwd Packets/s", "Bwd Packets/s", "Fwd Packet Length Mean",
-    "Bwd Packet Length Mean", "Fwd Packet Length Std", "Bwd Packet Length Std",
-    "Flow IAT Std", "Flow IAT Max", "Fwd IAT Mean", "Bwd IAT Mean",
-]
+from ddos_sentry.schema import FEATURES  # noqa: E402  (the one feature list)
 FIN, SYN, RST, ACK = 0x01, 0x02, 0x04, 0x10
 ROUND_US = False   # --round-us: durations/IATs as integer microseconds (pcap resolution), like CICFlowMeter
 Pkt = namedtuple("Pkt", "number proto src dst length ts flags flagstr")

@@ -2,7 +2,7 @@
 One-time data preparation for the 03-11 (2018-11-03) day, WITHOUT extracting the zips:
  1) cuts PCAP slices (60 s, <=150k packets) for every attack window + a second slice later in each window
     (existing slice_*.pcap files are kept as they are),
- 2) makes ONE pass over D:\\CSV-03-11.zip and writes csv_<slice>.csv = the official CICFlowMeter rows whose
+ 2) makes ONE pass over CSV-03-11.zip and writes csv_<slice>.csv = the official CICFlowMeter rows whose
     Timestamp falls in each slice's time span (CSV local time = PCAP UTC - 3 h).
 Edit ZIP_PCAP / ZIP_CSV below if your paths differ. Safe to re-run (skips what exists)."""
 import csv
@@ -16,8 +16,9 @@ from pathlib import Path
 import pandas as pd
 from scapy.all import PcapReader
 
-ZIP_PCAP = sys.argv[1] if len(sys.argv) > 1 else r"D:\PCAP-03-11.zip"
-ZIP_CSV = sys.argv[2] if len(sys.argv) > 2 else r"D:\CSV-03-11.zip"
+if len(sys.argv) < 3:
+    sys.exit("usage: python prepare_all_slices.py PCAP-03-11.zip CSV-03-11.zip")
+ZIP_PCAP, ZIP_CSV = sys.argv[1], sys.argv[2]
 DAY = "2018-11-03"
 OFFSET_H = 3.0
 MAX_PACKETS = 150000

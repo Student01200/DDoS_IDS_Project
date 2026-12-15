@@ -1,16 +1,16 @@
-"""usage: python relabel_timeline.py [--index pcap_index_dec1.csv] [--attacker 172.16.0.5] [--victim 192.168.50.1]
+"""usage: python scripts/data/cicddos2019/signature_timeline.py [--index pcap_index_dec1.csv] [--attacker 172.16.0.5] [--victim 192.168.50.1]
                                     [--packets 3000] [--step 1] [--out signature_timeline_dec1.csv] [--offset-h 4]
 For EVERY member of the PCAP zips listed in the index, reads only the first N attacker->victim packets and records which
 payload signatures they carry (NTP/SNMP/SSDP/DNS/LDAP/MSSQL/NetBIOS/TFTP/ZERO_UDP/TCP_SYN...). Shows how the real traffic type
 changes over the day, to compare against the dataset's time-based labels. Reads little data per member (fast); single core."""
-import argparse, csv, sys, zipfile
+import argparse, csv, zipfile
 from collections import Counter
 from datetime import datetime, timedelta
 from scapy.all import PcapReader, IP
-from payload_signatures import classify
+from ddos_sentry.labelling.payload_signatures import classify
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--index", default="pcap_index_dec1.csv")
+ap.add_argument("--index", default="data/manifests/pcap_index_dec1.csv")
 ap.add_argument("--attacker", default="172.16.0.5"); ap.add_argument("--victim", default="192.168.50.1")
 ap.add_argument("--packets", type=int, default=3000, help="attacker packets examined per member")
 ap.add_argument("--max-read", type=int, default=400000, help="give up after reading this many packets in a member")

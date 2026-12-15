@@ -1,18 +1,15 @@
 """Sensor logic tests with a stub model (no pcap, no network card). Run: python -m pytest tests/test_sensor.py"""
 import json
-import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from pathlib import Path
 
 import numpy as np
 import pytest
 from scapy.all import IP, UDP, Raw
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import extract_flow_features_v5_modes as v5
-import ids_core as core
-import sensor as sn
+from ddos_sentry import detection as core
+from ddos_sentry.features import extractor as v5
+from ddos_sentry.sensor import main as sn
 
 
 class StubModel:

@@ -5,10 +5,9 @@ import sys, warnings, time, pickle
 from argparse import Namespace
 from pathlib import Path
 warnings.filterwarnings("ignore")
-sys.path.insert(0, str(Path.cwd()))
 import pandas as pd
-import ids_core as core
-import extract_flow_features_v5_modes as v5
+from ddos_sentry import detection as core
+from ddos_sentry.features import extractor as v5
 
 args = [x for x in sys.argv[1:] if not x.startswith("--")]
 out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else Path("cache")

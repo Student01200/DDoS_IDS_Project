@@ -9,13 +9,11 @@ import argparse
 import sys
 from argparse import Namespace
 from collections import defaultdict
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path.cwd()))
-import extract_flow_features_v5_modes as v5  # noqa: E402
+from ddos_sentry.features import extractor as v5
 
 ap = argparse.ArgumentParser()
 ap.add_argument("pcap")

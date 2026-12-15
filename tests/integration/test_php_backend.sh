@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # End-to-end test of the PHP backend (SQLite DB for the test) + Flask /analyze forwarding. Run from project root:  bash tests/test_php_backend.sh
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"   # works with or without pip install -e .
 T=$(mktemp -d); export DDOS_DB_DSN="sqlite:$T/t.db" DDOS_API_KEY=flaskkey DDOS_INGEST_KEY=ingestkey DDOS_FLASK_URL=http://127.0.0.1:5077
 PASS=0; FAIL=0
 ok(){ if [ "$2" = "$3" ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL: $1 (got '$2', want '$3')"; fi; }
 php web/tools/init_db.php >/dev/null
 DDOS_NEW_PASSWORD='AdminPass12345' php web/tools/create_user.php admin admin >/dev/null
 DDOS_NEW_PASSWORD='ViewerPass12345' php web/tools/create_user.php viewer1 viewer >/dev/null
-(DDOS_API_PORT=5077 python3 -W ignore api/app.py >$T/flask.log 2>&1 &) ; (php -S 127.0.0.1:8099 -t web >$T/php.log 2>&1 &)
+(DDOS_API_PORT=5077 python3 -W ignore -m ddos_sentry.api >$T/flask.log 2>&1 &) ; (php -S 127.0.0.1:8099 -t web >$T/php.log 2>&1 &)
 for i in $(seq 1 40); do curl -s localhost:5077/health >/dev/null && curl -s localhost:8099/api/me.php >/dev/null && break; sleep 0.5; done
 B=http://127.0.0.1:8099/api
 code(){ curl -s -o /dev/null -w '%{http_code}' "$@"; }
@@ -51,8 +52,8 @@ ok "csv export" "$(curl -s -b $T/a.jar "$B/reports.php?from=$((NOW-9000))&to=$((
 # analyze via Flask (needs real features: take from the sample)
 python3 - "$T" <<'PY'
 import sys, json, numpy as np, pandas as pd
-import extract_flow_features_v5_modes as v5
-d = pd.read_csv("external_test_sample.csv", low_memory=False); d.columns = [c.strip() for c in d.columns]
+from ddos_sentry.features import extractor as v5
+d = pd.read_csv("tests/fixtures/flows_sample.csv", low_memory=False); d.columns = [c.strip() for c in d.columns]
 d = d.replace([np.inf, -np.inf], np.nan).dropna(subset=v5.FEATURES)
 fl = d[d.Label == "NetBIOS"].head(60)[v5.FEATURES].to_dict("records")
 for i, f in enumerate(fl): f.update(src_ip="172.16.0.5", dst_ip="192.168.50.4", end=2000.0 + i % 4)
@@ -96,7 +97,7 @@ ok "register 3rd allowed in the hour" "$(code -X POST $J -d '{"username":"self4"
 ok "register rate limit (4th in the hour)" "$(code -X POST $J -d '{"username":"self5","password":"SelfPass12345"}' $B/register.php)" 429
 ok "reject pending account (delete)" "$(code -b $T/a.jar -X POST $J -H "X-CSRF-Token: $CSRF" -d '{"delete":"self3"}' $B/users.php)" 200
 ok "register page served" "$(code http://127.0.0.1:8099/register.html)" 200
-pkill -f "api/app.py" ; sleep 1
+pkill -f "ddos_sentry.api" ; sleep 1
 ok "analyze fails closed when Flask is down" "$(code -b $T/a.jar -X POST $J -H "X-CSRF-Token: $CSRF" -d @$T/an.json $B/analyze.php)" 503
 # logout invalidates
 ok "logout" "$(code -b $T/a.jar -X POST $J -H "X-CSRF-Token: $CSRF" $B/logout.php)" 200

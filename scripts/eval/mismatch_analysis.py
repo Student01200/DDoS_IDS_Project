@@ -1,12 +1,10 @@
 """usage: python mismatch_analysis.py SLICE.pcap CSV [--rst-mode ignore|close] [--offset 10800]
 Explains V5-vs-official-CSV mismatches: truncation of the slice vs flow-termination semantics."""
-import sys, argparse
+import argparse
 from argparse import Namespace
 from collections import defaultdict
-from pathlib import Path
 import numpy as np, pandas as pd
-sys.path.insert(0, str(Path.cwd()))
-import extract_flow_features_v5_modes as v5
+from ddos_sentry.features import extractor as v5
 ap = argparse.ArgumentParser()
 ap.add_argument("pcap"); ap.add_argument("csv")
 ap.add_argument("--rst-mode", default="ignore"); ap.add_argument("--fin-mode", default="none"); ap.add_argument("--offset", type=float, default=10800)

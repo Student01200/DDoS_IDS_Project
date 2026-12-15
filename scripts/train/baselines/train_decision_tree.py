@@ -8,18 +8,8 @@ import joblib
 
 DATA_PATH = Path("training_sample.csv")
 
-FEATURES = [
-    "Flow Duration",
-    "Total Fwd Packets",
-    "Total Backward Packets",
-    "Total Length of Fwd Packets",
-    "Total Length of Bwd Packets",
-    "Flow IAT Mean",
-    "Packet Length Mean",
-    "SYN Flag Count",
-    "ACK Flag Count",
-    "Protocol"
-]
+from ddos_sentry.schema import FEATURES as ALL_FEATURES
+FEATURES = ALL_FEATURES[:10]  # this baseline uses the first 10 features
 
 df = pd.read_csv(
     DATA_PATH,

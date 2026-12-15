@@ -8,14 +8,12 @@ Endpoints
   POST /analyze   {"flows":[{<20 features>, "src_ip", "dst_ip", "end"(epoch s)}], "settings":{optional}}  ->
                   10-second windows per destination + alerts with attack type / family / type confidence / severity
 Security: every POST needs the header  X-API-Key  equal to env DDOS_API_KEY (fail closed: the service refuses to
-start without a key unless DDOS_API_DEV=1). Run:  DDOS_API_KEY=... DDOS_MODEL=model.joblib python api/app.py
+start without a key unless DDOS_API_DEV=1). Run:  DDOS_API_KEY=... DDOS_MODEL=models/rf_v3/model.joblib python -m ddos_sentry.api
 Design rules kept from the project: flows with < 2 packets are NOT scored (they were not in training data) and are
 reported as 'Unscored'; non-finite or missing features give HTTP 400 (no fabricated prediction)."""
 import hashlib
 import hmac
-import math
 import os
-import sys
 from pathlib import Path
 
 import joblib
@@ -23,10 +21,8 @@ import numpy as np
 import pandas as pd
 from flask import Flask, jsonify, request
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-import ids_core as core                     # noqa: E402
-import extract_flow_features_v5_modes as v5  # noqa: E402
+from ddos_sentry import detection as core
+from ddos_sentry.features import extractor as v5
 
 MAX_FLOWS = 20000
 
@@ -42,7 +38,7 @@ def load_model(path):
 
 
 def create_app(model_path=None, api_key=None):
-    model_path = model_path or os.environ.get("DDOS_MODEL", str(ROOT / "random_forest_v3.joblib"))
+    model_path = model_path or os.environ.get("DDOS_MODEL", core.DEFAULT_MODEL)
     api_key = api_key if api_key is not None else os.environ.get("DDOS_API_KEY", "")
     if not api_key and os.environ.get("DDOS_API_DEV") != "1":
         raise RuntimeError("DDOS_API_KEY is not set (set it, or DDOS_API_DEV=1 for local development only)")
@@ -141,6 +137,10 @@ def create_app(model_path=None, api_key=None):
     return app
 
 
-if __name__ == "__main__":
+def main():
     host = os.environ.get("DDOS_API_HOST", "127.0.0.1")
     create_app().run(host=host, port=int(os.environ.get("DDOS_API_PORT", "5000")))
+
+
+if __name__ == "__main__":
+    main()

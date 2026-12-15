@@ -1,8 +1,5 @@
-import sys
-from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
-from ddos_ids.schema import FEATURES_20,LABEL_MAP
-from ddos_ids.metrics import metrics
+from ddos_sentry.schema import FEATURES_20,LABEL_MAP
+from ddos_sentry.evaluation.metrics import metrics
 
 def test_features_unique():
     assert len(FEATURES_20)==20

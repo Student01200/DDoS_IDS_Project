@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ddos-sentry"
+version = "0.4.0"
+description = "ML-based DDoS detection: packets -> flows -> Random Forest -> windows -> incidents"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24,<3",
+  "pandas>=2.0,<3",
+  "scikit-learn>=1.7.2,<1.8",
+  "joblib>=1.3,<2",
+  "flask>=3,<4",
+  "scapy>=2.5,<3",
+  "pyyaml>=6,<7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "pyflakes>=3"]
+
+[project.scripts]
+ddos-sensor = "ddos_sentry.sensor.main:main"
+ddos-api = "ddos_sentry.api.app:main"
+ddos-train = "ddos_sentry.training:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+pythonpath = ["src"]

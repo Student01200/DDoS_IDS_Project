@@ -14,28 +14,7 @@ from sklearn.metrics import (
     classification_report
 )
 
-FEATURES = [
-    "Flow Duration",
-    "Total Fwd Packets",
-    "Total Backward Packets",
-    "Total Length of Fwd Packets",
-    "Total Length of Bwd Packets",
-    "Flow IAT Mean",
-    "Packet Length Mean",
-    "SYN Flag Count",
-    "ACK Flag Count",
-    "Protocol",
-    "Fwd Packets/s",
-    "Bwd Packets/s",
-    "Fwd Packet Length Mean",
-    "Bwd Packet Length Mean",
-    "Fwd Packet Length Std",
-    "Bwd Packet Length Std",
-    "Flow IAT Std",
-    "Flow IAT Max",
-    "Fwd IAT Mean",
-    "Bwd IAT Mean"
-]
+from ddos_sentry.schema import FEATURES
 
 print("Loading data...", flush=True)
 

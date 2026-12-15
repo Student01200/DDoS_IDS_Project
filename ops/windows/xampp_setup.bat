@@ -1,6 +1,7 @@
 @echo off
 REM One-time setup for DDoS Sentry on XAMPP. Start Apache and MySQL in the XAMPP control panel first.
-cd /d "%~dp0"
+cd /d "%~dp0..\.."
+set PYTHONPATH=%CD%\src;%PYTHONPATH%
 set MYSQL=C:\xampp\mysql\bin\mysql.exe
 set PHP=C:\xampp\php\php.exe
 
@@ -15,7 +16,7 @@ echo [2/4] Making sure the users table has the status column (needed for registr
 "%MYSQL%" -u root ddos_sentry -e "ALTER TABLE users ADD COLUMN IF NOT EXISTS status ENUM('active','pending') NOT NULL DEFAULT 'active' AFTER role;"
 
 echo [3/4] Python packages...
-python -m pip install -r requirements.txt
+python -m pip install -e .[dev]
 
 echo [4/4] Create the administrator account (password: 10+ characters). Press Ctrl+C to skip if it already exists.
 "%PHP%" web\tools\create_user.php admin admin

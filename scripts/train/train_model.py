@@ -1,12 +1,12 @@
 """Train the production model (v3) from the signature-relabelled training sample.
 
 usage:
-    python train_v3.py [--data training_sample_v3.csv] [--out random_forest_v3.joblib]
-                       [--verify random_forest_v3.joblib]
+    python scripts/train/train_model.py [--data training_sample_v3.csv] [--out random_forest_v3.joblib]
+                       [--verify models/rf_v3/model.joblib]
 
 The training sample comes from `sample_training_timestrat.py --timeline signature_timeline_dec1.csv`
 (attack rows relabelled by PCAP payload signatures). All rows are used for the final model;
-day 2018-11-03 is never read here (it stays a holdout, evaluated once with `scripts/evaluate_holdout.py`).
+day 2018-11-03 is never read here (it stays a holdout, evaluated once with `scripts/eval/evaluate_holdout.py`).
 
 Settings are the ones stored in the adopted model: RandomForestClassifier(n_estimators=100,
 random_state=0, other values at scikit-learn defaults). With the same scikit-learn version
@@ -22,14 +22,14 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 
-from extract_flow_features_v5_modes import FEATURES
+from ddos_sentry.schema import FEATURES
 
 NOTE = ("v3: time-stratified sample relabelled by PCAP payload signatures "
         "(training_sample_v3.csv, day 2018-12-01); adopted 2026-12-05")
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--data", default="training_sample_v3.csv")
-ap.add_argument("--out", default="random_forest_v3.joblib")
+ap.add_argument("--out", default="models/rf_v3/model.joblib")
 ap.add_argument("--verify", default=None, help="existing model to compare predictions with")
 a = ap.parse_args()
 

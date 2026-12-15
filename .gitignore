@@ -19,10 +19,6 @@ __pycache__/
 .venv/
 venv/
 .vscode/
-reports/*
-!reports/.gitkeep
-models/*
-!models/.gitkeep
 
 # local cleanup archive / backups
 _archive_*/
@@ -33,6 +29,15 @@ web/config.local.php
 sensor_spool*
 
 # Small files the project needs to run / reproduce (exceptions to the rules above)
-!random_forest_v3.joblib
 !signature_timeline_*.csv
 !pcap_index*.csv
+
+# Phase 0 layout: data stays out of git except small manifests; models only via their model folder
+data/raw/
+data/interim/
+data/processed/
+!data/manifests/*.csv
+!data/manifests/*.json
+!models/*/model.joblib
+!models/*/model_card.json
+*.egg-info/

@@ -11,8 +11,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path.cwd()))
-import extract_flow_features_v5_modes as v5  # noqa: E402
+from ddos_sentry.features import extractor as v5
 
 PROJECT = Path(__file__).resolve().parent
 

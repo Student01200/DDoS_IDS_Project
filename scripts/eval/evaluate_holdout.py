@@ -1,10 +1,9 @@
 """One-time final evaluation; do not tune models using this output."""
-import argparse,json,sys
+import argparse,json
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 import joblib
-from ddos_ids.data import load_data
-from ddos_ids.metrics import metrics
+from ddos_sentry.datasets.loader import load_data
+from ddos_sentry.evaluation.metrics import metrics
 p=argparse.ArgumentParser();p.add_argument("--model",required=True);p.add_argument("--input",required=True)
 p.add_argument("--output",default="reports/final_holdout.json");a=p.parse_args()
 bundle=joblib.load(a.model)

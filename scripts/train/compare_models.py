@@ -2,9 +2,8 @@
 SVM uses a documented train-only subset for resource control; comparison is
 therefore conditional on that budget. Do not use external test for selection.
 """
-import argparse,json,sys,time
+import argparse,json,time
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 import joblib
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -15,9 +14,9 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
-from ddos_ids.schema import FEATURES_20
-from ddos_ids.data import load_data,audit_frame
-from ddos_ids.metrics import metrics
+from ddos_sentry.schema import FEATURES_20
+from ddos_sentry.datasets.loader import load_data,audit_frame
+from ddos_sentry.evaluation.metrics import metrics
 p=argparse.ArgumentParser()
 p.add_argument("--input",required=True)
 p.add_argument("--models",nargs="+",choices=["dt","rf","knn","svm"],default=["dt","rf","knn","svm"])

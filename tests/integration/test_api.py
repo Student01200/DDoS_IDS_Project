@@ -1,10 +1,10 @@
-import os, sys
 from pathlib import Path
 import numpy as np, pandas as pd, pytest
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "api"))
-from app import create_app  # noqa: E402
-import extract_flow_features_v5_modes as v5  # noqa: E402
+from ddos_sentry.api.app import create_app
+from ddos_sentry.features import extractor as v5
+
+ROOT = Path(__file__).resolve().parents[2]
+MODEL = str(ROOT / "models" / "rf_v3" / "model.joblib")
 
 KEY = "test-key"
 H = {"X-API-Key": KEY}
@@ -12,12 +12,12 @@ H = {"X-API-Key": KEY}
 
 @pytest.fixture(scope="module")
 def client():
-    return create_app(str(ROOT / "random_forest_v3.joblib"), KEY).test_client()
+    return create_app(MODEL, KEY).test_client()
 
 
 @pytest.fixture(scope="module")
 def sample():
-    d = pd.read_csv(ROOT / "external_test_sample.csv", low_memory=False)
+    d = pd.read_csv(ROOT / "tests" / "fixtures" / "flows_sample.csv", low_memory=False)  # 530 rows of training day 01-12
     d.columns = [c.strip() for c in d.columns]
     d = d.replace([np.inf, -np.inf], np.nan).dropna(subset=v5.FEATURES)
     return d
@@ -96,4 +96,4 @@ def test_analyze_settings_and_validation(client, sample):
 def test_refuses_to_start_without_key(monkeypatch):
     monkeypatch.delenv("DDOS_API_KEY", raising=False); monkeypatch.delenv("DDOS_API_DEV", raising=False)
     with pytest.raises(RuntimeError):
-        create_app(str(ROOT / "random_forest_v3.joblib"), "")
+        create_app(MODEL, "")

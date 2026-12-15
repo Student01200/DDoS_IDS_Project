@@ -1,10 +1,10 @@
-"""sensor.py - DDoS Sentry sensor: packets -> V5 flows -> saved model -> window alerts -> PHP backend (api/ingest.php).
+"""ddos_sentry.sensor - DDoS Sentry sensor: packets -> V5 flows -> saved model -> window alerts -> PHP backend (api/ingest.php).
 
   Live capture (needs Npcap on Windows, run as administrator):
-      python sensor.py --iface "Wi-Fi" --url http://localhost/ddos/api --ingest-key KEY --model random_forest_v3.joblib
+      python -m ddos_sentry.sensor --iface "Wi-Fi" --url http://localhost/ddos/api --ingest-key KEY --model models/rf_v3/model.joblib
   Replay a pcap through exactly the same code (clock = packet time) - used for tests and demos:
-      python sensor.py --pcap slice_Syn.pcap --model random_forest_v3.joblib [--url ... --ingest-key ... --shift-to-now]
-  List interfaces:  python sensor.py --list-ifaces
+      python -m ddos_sentry.sensor --pcap slice_Syn.pcap --model models/rf_v3/model.joblib [--url ... --ingest-key ... --shift-to-now]
+  List interfaces:  python -m ddos_sentry.sensor --list-ifaces
 
 Design rules (ROADMAP): the model file is only loaded, never changed; an alert is sent only with its evidence
 (flagged flows, type mix, confidence) and the model version; if the backend is unreachable alerts are kept in a spool
@@ -15,94 +15,23 @@ import argparse
 import hashlib
 import json
 import os
-import queue
 import sys
-import threading
 import time
 import urllib.error
 import urllib.request
 import warnings
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 import pandas as pd
 
-import extract_flow_features_v5_modes as v5
-import ids_core as core
+from ddos_sentry import detection as core
+from ddos_sentry.features import extractor as v5
+from ddos_sentry.sensor.capture import run_live
+from ddos_sentry.sensor.config_remote import apply_remote, fetch_settings
+from ddos_sentry.sensor.outbox import Outbox
 
 warnings.filterwarnings("ignore")
-
-
-class Outbox:
-    """Alerts + traffic rows waiting for the backend. Written through to a spool file so a crash or an outage loses nothing."""
-
-    def __init__(self, spool_path=None):
-        self.path = Path(spool_path) if spool_path else None
-        self.alerts, self.traffic = [], []
-        if self.path and self.path.is_file():
-            for line in self.path.read_text(encoding="utf-8").splitlines():
-                try:
-                    kind, row = json.loads(line)
-                except ValueError:
-                    continue
-                (self.alerts if kind == "a" else self.traffic).append(row)
-
-    def _rewrite(self):
-        if not self.path:
-            return
-        if not self.alerts and not self.traffic:
-            self.path.unlink(missing_ok=True)
-            return
-        with open(self.path, "w", encoding="utf-8") as f:
-            for r in self.alerts:
-                f.write(json.dumps(["a", r]) + "\n")
-            for r in self.traffic[-20000:]:      # traffic is statistics only; alerts are never trimmed
-                f.write(json.dumps(["t", r]) + "\n")
-
-    def add(self, alerts, traffic):
-        self.alerts += alerts
-        self.traffic += traffic
-        if len(self.traffic) > 20000:
-            del self.traffic[:-20000]
-        if self.path and alerts:
-            self._rewrite()
-
-    def pending(self):
-        return len(self.alerts), len(self.traffic)
-
-    def send(self, url, key, timeout=10):
-        """One attempt per call. Returns True if everything pending was accepted."""
-        while self.alerts or self.traffic:
-            a, t = self.alerts[:200], self.traffic[:2000]
-            req = urllib.request.Request(url.rstrip("/") + "/ingest.php", json.dumps({"alerts": a, "traffic": t}).encode(),
-                                         {"Content-Type": "application/json", "X-Ingest-Key": key})
-            try:
-                with urllib.request.urlopen(req, timeout=timeout) as r:
-                    ok = r.status == 201
-            except urllib.error.HTTPError as e:
-                if e.code == 400:   # the backend rejected this batch: do not retry forever, keep it on disk for inspection
-                    bad = Path(str(self.path or "sensor_rejected") + ".rejected")
-                    with open(bad, "a", encoding="utf-8") as f:
-                        f.write(json.dumps({"alerts": a, "reason": e.read().decode("utf-8", "replace")[:300]}) + "\n")
-                    print("backend rejected a batch (saved to", bad, ")", file=sys.stderr)
-                    ok = True
-                else:
-                    print("backend error", e.code, file=sys.stderr)
-                    return False
-            except (urllib.error.URLError, OSError) as e:
-                print("backend unreachable:", getattr(e, "reason", e), file=sys.stderr)
-                return False
-            if ok:
-                del self.alerts[:len(a)]
-                del self.traffic[:len(t)]
-                self._rewrite()
-        return True
-
-
-def fetch_settings(url, key, timeout=5):
-    req = urllib.request.Request(url.rstrip("/") + "/sensor_config.php", headers={"X-Ingest-Key": key})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read())["settings"]
 
 
 class Sensor:
@@ -193,17 +122,9 @@ class Sensor:
 
 def model_version_of(path):
     h = hashlib.sha256(Path(path).read_bytes()).hexdigest()[:12]
-    return f"{Path(path).name}@{h}"
-
-
-def apply_remote(sensor, cfg):
-    s = sensor.s
-    for k in ("window_s", "min_flagged", "high_at", "medium_at"):
-        if k in cfg:
-            setattr(s, k, int(cfg[k]))
-    if "conf_min" in cfg:
-        s.conf_min = float(cfg["conf_min"])
-    sensor.monitoring = bool(int(cfg.get("monitoring_enabled", 1)))
+    p = Path(path)
+    name = p.parent.name if p.name == "model.joblib" else p.name     # models/rf_v3/model.joblib -> rf_v3
+    return f"{name}@{h}"
 
 
 def run_pcap(sensor, pcap, outbox, args):
@@ -220,81 +141,13 @@ def run_pcap(sensor, pcap, outbox, args):
     outbox.add(*sensor.tick(final=True))
 
 
-def run_live(sensor, iface, outbox, args):
-    from scapy.all import AsyncSniffer
-    q = queue.Queue(maxsize=500000)
-    dropped = [0]
-
-    def enqueue(pkt):
-        try:
-            q.put_nowait(pkt)
-        except queue.Full:
-            dropped[0] += 1           # reported below; the sensor says so instead of pretending it saw everything
-    sn, errors = None, []
-    for flt in ("ip and (tcp or udp)", None):      # a capture filter needs libpcap/Npcap; without it we filter in Python
-        cand = AsyncSniffer(iface=iface or None, filter=flt, prn=enqueue, store=False)
-        cand.start()
-        time.sleep(1.5)
-        if cand.running and cand.thread is not None and cand.thread.is_alive():
-            sn = cand
-            break
-        try:
-            cand.stop()
-        except Exception as e:     # scapy re-raises the error that killed the capture thread
-            errors.append(str(e))
-    if sn is None:
-        print("ERROR: capture could not start:", " | ".join(errors) or "unknown error",
-              "\nOn Windows install Npcap (https://npcap.com) and run the terminal as Administrator.", file=sys.stderr)
-        return 2
-    print("sensor running on", iface or "default interface", "- Ctrl+C to stop", flush=True)
-    last_tick = last_cfg = last_send = 0.0
-    try:
-        while True:
-            try:
-                sensor.feed(q.get(timeout=0.2))
-                while True:
-                    sensor.feed(q.get_nowait())
-            except queue.Empty:
-                pass
-            now = time.time()
-            if not (sn.running and sn.thread.is_alive()):
-                print("ERROR: the capture stopped unexpectedly (network adapter removed or permissions lost).", file=sys.stderr)
-                return 2
-            if now - last_tick >= 1:
-                last_tick = now
-                outbox.add(*sensor.tick(now))
-            if args.url and now - last_cfg >= 30:
-                last_cfg = now
-                try:
-                    apply_remote(sensor, fetch_settings(args.url, args.ingest_key))
-                except (urllib.error.URLError, OSError, ValueError, KeyError) as e:
-                    print("could not read settings, keeping the current ones:", getattr(e, "reason", e), file=sys.stderr)
-            if args.url and now - last_send >= 3 and (outbox.alerts or outbox.traffic):
-                last_send = now
-                outbox.send(args.url, args.ingest_key)
-            if int(now) % 30 == 0 and now - getattr(run_live, "_p", 0) > 5:
-                run_live._p = now
-                print(time.strftime("%H:%M:%S"), dict(sensor.stats), "dropped", dropped[0], "pending(alerts,traffic)", outbox.pending(), flush=True)
-    except KeyboardInterrupt:
-        pass
-    finally:
-        try:
-            sn.stop()
-        except Exception:
-            pass
-        outbox.add(*sensor.tick(final=True))
-        if args.url:
-            outbox.send(args.url, args.ingest_key)
-        print("stopped. dropped packets:", dropped[0], "| unsent (alerts,traffic):", outbox.pending())
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     src = ap.add_mutually_exclusive_group()
     src.add_argument("--iface")
     src.add_argument("--pcap")
     src.add_argument("--list-ifaces", action="store_true")
-    ap.add_argument("--model", default=os.environ.get("DDOS_MODEL", "random_forest_v3.joblib"))
+    ap.add_argument("--model", default=os.environ.get("DDOS_MODEL", core.DEFAULT_MODEL))
     ap.add_argument("--url", default=os.environ.get("DDOS_BACKEND_URL"), help="e.g. http://localhost/ddos/api")
     ap.add_argument("--ingest-key", default=os.environ.get("DDOS_INGEST_KEY"))
     ap.add_argument("--window", type=int, default=10)

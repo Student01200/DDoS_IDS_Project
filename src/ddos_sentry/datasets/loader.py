@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from .schema import FEATURES_20, LABEL_MAP
+from ddos_sentry.schema import FEATURES_20, LABEL_MAP
 
 def load_data(path, *, allow_portmap=False):
     df = pd.read_csv(path, low_memory=False, encoding="utf-8-sig")

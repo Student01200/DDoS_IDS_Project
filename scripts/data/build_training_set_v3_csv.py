@@ -1,26 +1,23 @@
-"""usage: python sample_training_timestrat.py [CSV_DIR_OR_GLOB=D:\\CSV-01-12] [--per-class 10000] [--bin-min 5] [--out training_sample_v2.csv]
+"""usage: python scripts/data/build_training_set_v3_csv.py CSV_DIR_OR_GLOB [--per-class 10000] [--bin-min 5] [--out training_sample_v2.csv]
 Builds a TIME-STRATIFIED, class-balanced training sample from the official CSVs: every class gets equal rows from every
 5-minute bin of its attack period, instead of one random draw (which in the old sample came from a narrow stretch).
 Labels are kept exactly as the dataset gives them (no relabelling). Single streaming pass, low memory."""
 import argparse, glob, os, sys
 import numpy as np, pandas as pd
 
-FEATURES = ["Flow Duration","Total Fwd Packets","Total Backward Packets","Total Length of Fwd Packets",
- "Total Length of Bwd Packets","Flow IAT Mean","Packet Length Mean","SYN Flag Count","ACK Flag Count","Protocol",
- "Fwd Packets/s","Bwd Packets/s","Fwd Packet Length Mean","Bwd Packet Length Mean","Fwd Packet Length Std",
- "Bwd Packet Length Std","Flow IAT Std","Flow IAT Max","Fwd IAT Mean","Bwd IAT Mean"]
+from ddos_sentry.schema import FEATURES
 META = ["Flow ID","Source IP","Source Port","Destination IP","Destination Port","Timestamp","Label"]
 NAMES = {"DrDoS_DNS":"DNS","DrDoS_LDAP":"LDAP","DrDoS_MSSQL":"MSSQL","DrDoS_NTP":"NTP","DrDoS_NetBIOS":"NetBIOS",
          "DrDoS_SNMP":"SNMP","DrDoS_SSDP":"SSDP","DrDoS_UDP":"UDP","UDP-lag":"UDPLag"}
 ap = argparse.ArgumentParser()
-ap.add_argument("src", nargs="?", default=r"D:\CSV-01-12")
+ap.add_argument("src", help="folder (or glob) with the CICDDoS2019 01-12 CSV files")
 ap.add_argument("--per-class", type=int, default=10000)
 ap.add_argument("--bin-min", type=int, default=1)
 ap.add_argument("--keep-per-bin", type=int, default=3000)
 ap.add_argument("--out", default="training_sample_v2.csv")
 ap.add_argument("--seed", type=int, default=7)
 ap.add_argument("--timeline", default=None, help="signature_timeline_dec1.csv: relabel attack rows by real PCAP content")
-ap.add_argument("--index", default="pcap_index_dec1.csv")
+ap.add_argument("--index", default="data/manifests/pcap_index_dec1.csv")
 ap.add_argument("--offset-h", type=float, default=4.0, help="PCAP UTC = CSV local time + this many hours")
 a = ap.parse_args()
 files = (sorted(glob.glob(os.path.join(a.src, "**", "*.csv"), recursive=True)) if os.path.isdir(a.src)
@@ -29,7 +26,7 @@ if not files: sys.exit(f"no CSV files found at {a.src}")
 rng = np.random.default_rng(a.seed)
 segs = None
 if a.timeline:
-    import relabel_by_signature as rbs
+    from ddos_sentry.labelling import relabel as rbs
     segs = rbs.load_segments(a.timeline, a.index)
     print("relabelling attack rows by PCAP signatures:", sum(1 for x in segs[1] if x), "usable members of", len(segs[1]))
 dropped = {}

@@ -4,9 +4,8 @@ TRUTH = real traffic type of each slice (from PCAP payload signatures), not the 
 import sys, pickle, warnings
 from pathlib import Path
 warnings.filterwarnings("ignore")
-sys.path.insert(0, str(Path.cwd()))
 import numpy as np, pandas as pd, joblib
-import ids_core as core
+from ddos_sentry import detection as core
 
 ATT = "172.16.0.5"
 TRUTH = {  # slice -> (victim, real type or None if mixed/unseen, note)
