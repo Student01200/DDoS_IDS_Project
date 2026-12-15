@@ -1,0 +1,202 @@
+{
+  "model_version": "rf_v3@4142e0c9e832",
+  "results": [
+    {
+      "capture": "slice_LDAP.pcap",
+      "truth_type": "LDAP",
+      "truth_windows": 1,
+      "alerts": 2,
+      "alerts_by_detector": {
+        "rule": 1,
+        "model": 1
+      },
+      "window_recall": 1.0,
+      "window_precision": 1.0,
+      "false_alarm_alerts": 0,
+      "family_accuracy_model_alerts": 1.0,
+      "protocol_accuracy_rule_alerts": 1.0,
+      "incident_family_correct": "1/1",
+      "type_accuracy_model_alerts": 0.0,
+      "latency_s": 3.0,
+      "incidents": 1,
+      "incident_families": [
+        "UDP reflection"
+      ],
+      "victims": 1,
+      "packets": 36721,
+      "evictions": 0,
+      "duration_s": 4.5
+    },
+    {
+      "capture": "slice_MSSQL.pcap",
+      "truth_type": "MSSQL",
+      "truth_windows": 1,
+      "alerts": 2,
+      "alerts_by_detector": {
+        "rule": 1,
+        "model": 1
+      },
+      "window_recall": 1.0,
+      "window_precision": 1.0,
+      "false_alarm_alerts": 0,
+      "family_accuracy_model_alerts": 1.0,
+      "protocol_accuracy_rule_alerts": 1.0,
+      "incident_family_correct": "1/1",
+      "type_accuracy_model_alerts": 1.0,
+      "latency_s": 3.0,
+      "incidents": 1,
+      "incident_families": [
+        "UDP reflection"
+      ],
+      "victims": 1,
+      "packets": 137386,
+      "evictions": 0,
+      "duration_s": 5.5
+    },
+    {
+      "capture": "slice_NetBIOS.pcap",
+      "truth_type": "NetBIOS",
+      "truth_windows": 1,
+      "alerts": 2,
+      "alerts_by_detector": {
+        "rule": 1,
+        "model": 1
+      },
+      "window_recall": 1.0,
+      "window_precision": 1.0,
+      "false_alarm_alerts": 0,
+      "family_accuracy_model_alerts": 1.0,
+      "protocol_accuracy_rule_alerts": 1.0,
+      "incident_family_correct": "1/1",
+      "type_accuracy_model_alerts": 1.0,
+      "latency_s": 3.0,
+      "incidents": 1,
+      "incident_families": [
+        "UDP reflection"
+      ],
+      "victims": 1,
+      "packets": 149968,
+      "evictions": 0,
+      "duration_s": 9.3
+    },
+    {
+      "capture": "slice_Portmap.pcap",
+      "truth_type": "Syn",
+      "truth_windows": 6,
+      "alerts": 4,
+      "alerts_by_detector": {
+        "model": 4
+      },
+      "window_recall": 0.667,
+      "window_precision": 1.0,
+      "false_alarm_alerts": 0,
+      "family_accuracy_model_alerts": 0.5,
+      "protocol_accuracy_rule_alerts": null,
+      "incident_family_correct": "0/1",
+      "type_accuracy_model_alerts": 0.0,
+      "latency_s": 37.4,
+      "incidents": 1,
+      "incident_families": [
+        "UDP reflection"
+      ],
+      "victims": 1,
+      "packets": 2458,
+      "evictions": 0,
+      "duration_s": 59.7
+    },
+    {
+      "capture": "slice_Syn.pcap",
+      "truth_type": "Syn",
+      "truth_windows": 1,
+      "alerts": 2,
+      "alerts_by_detector": {
+        "rule": 1,
+        "model": 1
+      },
+      "window_recall": 1.0,
+      "window_precision": 1.0,
+      "false_alarm_alerts": 0,
+      "family_accuracy_model_alerts": 1.0,
+      "protocol_accuracy_rule_alerts": 1.0,
+      "incident_family_correct": "1/1",
+      "type_accuracy_model_alerts": 1.0,
+      "latency_s": 3.0,
+      "incidents": 1,
+      "incident_families": [
+        "TCP SYN flood"
+      ],
+      "victims": 1,
+      "packets": 149969,
+      "evictions": 0,
+      "duration_s": 5.2
+    },
+    {
+      "capture": "slice_UDP.pcap",
+      "truth_type": "SSDP",
+      "truth_windows": 4,
+      "alerts": 7,
+      "alerts_by_detector": {
+        "rule": 3,
+        "model": 4
+      },
+      "window_recall": 1.0,
+      "window_precision": 1.0,
+      "false_alarm_alerts": 0,
+      "family_accuracy_model_alerts": 0.75,
+      "protocol_accuracy_rule_alerts": 1.0,
+      "incident_family_correct": "0/1",
+      "type_accuracy_model_alerts": 0.5,
+      "latency_s": 18.4,
+      "incidents": 1,
+      "incident_families": [
+        "UDP flood"
+      ],
+      "victims": 1,
+      "packets": 149830,
+      "evictions": 0,
+      "duration_s": 33.0
+    },
+    {
+      "capture": "slice_UDPLag.pcap",
+      "truth_type": "Syn",
+      "truth_windows": 3,
+      "alerts": 0,
+      "alerts_by_detector": {},
+      "window_recall": 0.0,
+      "window_precision": null,
+      "false_alarm_alerts": 0,
+      "family_accuracy_model_alerts": null,
+      "protocol_accuracy_rule_alerts": null,
+      "incident_family_correct": null,
+      "type_accuracy_model_alerts": null,
+      "latency_s": null,
+      "incidents": 0,
+      "incident_families": [],
+      "victims": 1,
+      "packets": 1255,
+      "evictions": 0,
+      "duration_s": 24.1
+    },
+    {
+      "capture": "slice_benign_quiet.pcap",
+      "truth_type": "BENIGN",
+      "truth_windows": 0,
+      "alerts": 0,
+      "alerts_by_detector": {},
+      "window_recall": null,
+      "window_precision": null,
+      "false_alarm_alerts": 0,
+      "family_accuracy_model_alerts": null,
+      "protocol_accuracy_rule_alerts": null,
+      "incident_family_correct": null,
+      "type_accuracy_model_alerts": null,
+      "latency_s": null,
+      "incidents": 0,
+      "incident_families": [],
+      "victims": 0,
+      "packets": 6851,
+      "evictions": 0,
+      "duration_s": 296.1
+    }
+  ]
+}

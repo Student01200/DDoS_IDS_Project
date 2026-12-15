@@ -64,6 +64,8 @@ def test_spoofed_one_packet_syn_flood_raises_a_rule_alert():
     assert a["sources"] > 1000 and a["dst_ip"] == VICTIM
     assert a["window_start"] <= t0 + 10, "first alert must cover the first seconds of the flood"
     assert len({i["incident_key"] for i in inc}) == 1
+    keys = [(a["dst_ip"], a["window_start"], a["detector"]) for a in al]
+    assert len(keys) == len(set(keys)), "one alert per destination, window and detector"
 
 
 def test_single_long_flow_flood_is_alerted_within_20s():

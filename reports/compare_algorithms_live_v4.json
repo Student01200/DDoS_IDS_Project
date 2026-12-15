@@ -1,0 +1,82 @@
+{
+  "RandomForest": {
+    "macro_f1": 0.8899,
+    "benign_false_alarm_rate": 0.0092,
+    "attack_missed_rate": 0.0001,
+    "attack_wrong_type_rate": 0.0369,
+    "per_class_recall": {
+      "BENIGN": 0.9908,
+      "LDAP": 0.8041,
+      "MSSQL": 0.957,
+      "NTP": 0.9933,
+      "NetBIOS": 0.9992,
+      "SNMP": 0.7737,
+      "SSDP": 0.9729,
+      "Syn": 0.9999,
+      "TFTP": 0.9996,
+      "UDPLag": 0.8175
+    },
+    "fit_seconds": 3.6,
+    "predict_ms_per_1000_flows": 11.13
+  },
+  "DecisionTree": {
+    "macro_f1": 0.8845,
+    "benign_false_alarm_rate": 0.0214,
+    "attack_missed_rate": 0.0007,
+    "attack_wrong_type_rate": 0.0372,
+    "per_class_recall": {
+      "BENIGN": 0.9786,
+      "LDAP": 0.8027,
+      "MSSQL": 0.9571,
+      "NTP": 0.9933,
+      "NetBIOS": 0.9996,
+      "SNMP": 0.7758,
+      "SSDP": 0.9672,
+      "Syn": 0.9998,
+      "TFTP": 1.0,
+      "UDPLag": 0.8175
+    },
+    "fit_seconds": 0.4,
+    "predict_ms_per_1000_flows": 8.66
+  },
+  "KNN(k=5)": {
+    "macro_f1": 0.7434,
+    "benign_false_alarm_rate": 0.0674,
+    "attack_missed_rate": 0.0,
+    "attack_wrong_type_rate": 0.0833,
+    "per_class_recall": {
+      "BENIGN": 0.9326,
+      "LDAP": 0.9922,
+      "MSSQL": 0.9722,
+      "NTP": 0.9563,
+      "NetBIOS": 0.9997,
+      "SNMP": 0.2013,
+      "SSDP": 0.8276,
+      "Syn": 1.0,
+      "TFTP": 0.3949,
+      "UDPLag": 0.0
+    },
+    "fit_seconds": 0.1,
+    "predict_ms_per_1000_flows": 235.08
+  },
+  "SVM-RBF (17527 rows)": {
+    "macro_f1": 0.7041,
+    "benign_false_alarm_rate": 0.0582,
+    "attack_missed_rate": 0.0004,
+    "attack_wrong_type_rate": 0.1337,
+    "per_class_recall": {
+      "BENIGN": 0.9418,
+      "LDAP": 0.6847,
+      "MSSQL": 0.7949,
+      "NTP": 0.9021,
+      "NetBIOS": 0.9977,
+      "SNMP": 0.6549,
+      "SSDP": 0.9339,
+      "Syn": 0.9986,
+      "TFTP": 0.0004,
+      "UDPLag": 0.8285
+    },
+    "fit_seconds": 1.1,
+    "predict_ms_per_1000_flows": 331.73
+  }
+}

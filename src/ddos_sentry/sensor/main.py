@@ -62,7 +62,7 @@ class Sensor:
         self.emitted_upto = None             # windows with start < emitted_upto are decided
         self.early = set()                   # (dst, window) already alerted before the window was fully decided
         self.vol_secs = []
-        self.vol_done_upto = None
+        self.rule_emitted = set()
         self.monitoring = True
         self.stats = Counter()
 
@@ -157,9 +157,15 @@ class Sensor:
             alerts += self._model_alerts(ended, False)
         # rate-rule alerts for every finished second
         if self.vol_secs:
-            alerts += [x for x in volumetric.window_alerts(self.vol_secs, w, self.vol.s.floor_pps, self.shift)
-                       if not (self.allow and self.allow(x["dst_ip"]))]
+            for x in volumetric.window_alerts(self.vol_secs, w, self.vol.s.floor_pps, self.shift):
+                k = (x["dst_ip"], x["window_start"])
+                if k in self.rule_emitted or (self.allow and self.allow(x["dst_ip"])):
+                    continue                     # one rate-rule alert per destination and window (the first seconds)
+                self.rule_emitted.add(k)
+                alerts.append(x)
             self.vol_secs = []
+            if len(self.rule_emitted) > 100_000:
+                self.rule_emitted = {k for k in self.rule_emitted if k[1] >= now + self.shift - 3600}
         for al in sorted(alerts, key=lambda x: x["window_start"]):
             inc = self.incidents.add(al, w)
             self._inc_updates[inc["incident_key"]] = IncidentTracker.public(inc)

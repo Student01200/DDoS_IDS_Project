@@ -1,0 +1,439 @@
+{
+  "name": "rf_v4",
+  "algorithm": "RandomForestClassifier",
+  "params": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "class_weight": "balanced_subsample",
+    "criterion": "gini",
+    "max_depth": 24,
+    "max_features": "sqrt",
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 100,
+    "n_jobs": null,
+    "oob_score": false,
+    "random_state": 0,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "features": [
+    "Flow Duration",
+    "Total Fwd Packets",
+    "Total Backward Packets",
+    "Total Length of Fwd Packets",
+    "Total Length of Bwd Packets",
+    "Flow IAT Mean",
+    "Packet Length Mean",
+    "SYN Flag Count",
+    "ACK Flag Count",
+    "Protocol",
+    "Fwd Packets/s",
+    "Bwd Packets/s",
+    "Fwd Packet Length Mean",
+    "Bwd Packet Length Mean",
+    "Fwd Packet Length Std",
+    "Bwd Packet Length Std",
+    "Flow IAT Std",
+    "Flow IAT Max",
+    "Fwd IAT Mean",
+    "Bwd IAT Mean"
+  ],
+  "extraction_profile": {
+    "name": "live_v4",
+    "fin_mode": "none",
+    "rst_mode": "close",
+    "idle_timeout": 20.0,
+    "active_timeout": 10.0,
+    "payload_mode": "scapy",
+    "flag_mode": "count",
+    "round_us": true,
+    "first_packet_twice": false,
+    "min_packets": 1
+  },
+  "classes": [
+    "BENIGN",
+    "LDAP",
+    "MSSQL",
+    "NTP",
+    "NetBIOS",
+    "SNMP",
+    "SSDP",
+    "Syn",
+    "TFTP",
+    "UDPLag"
+  ],
+  "threshold": 0.45,
+  "threshold_rule": "lowest attack probability with benign flow false-alarm rate <= 0.01 on val",
+  "training_data": {
+    "file": "data/processed/live_v4/flows.csv.gz",
+    "sha256": "ea6d78479c85f177f5960a91d1a3b99f58b386ce266b93c299a69ff8e6bcfdae",
+    "rows_train": 119818,
+    "rows_val": 75737,
+    "manifest": "data/manifests/datasets.json",
+    "manifest_sha256": "216721334b49ecbb311900ab483b9ac7a87c2000e56367985d5db57870720bd8",
+    "split": "per capture: first 70% of its time = train, last 30% = val; holdout day 2018-11-03 not used"
+  },
+  "scikit_learn": "1.7.2",
+  "model_sha256": "c5807aa3c11620dfa3f6c88194c5f5ae687351c74223fdffb48c8c01d9b3ee86",
+  "validation_metrics": {
+    "argmax": {
+      "macro_f1": 0.89,
+      "benign_false_alarm_rate": 0.0092,
+      "attack_missed_rate": 0.0001,
+      "attack_wrong_type_rate": 0.0368,
+      "per_class_recall": {
+        "BENIGN": 0.9908,
+        "LDAP": 0.8041,
+        "MSSQL": 0.9572,
+        "NTP": 0.9933,
+        "NetBIOS": 0.9992,
+        "SNMP": 0.7743,
+        "SSDP": 0.9729,
+        "Syn": 0.9999,
+        "TFTP": 0.9996,
+        "UDPLag": 0.8175
+      },
+      "confusion_labels": [
+        "BENIGN",
+        "LDAP",
+        "MSSQL",
+        "NTP",
+        "NetBIOS",
+        "SNMP",
+        "SSDP",
+        "Syn",
+        "TFTP",
+        "UDPLag"
+      ],
+      "confusion": [
+        [
+          647,
+          0,
+          0,
+          2,
+          1,
+          2,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          4019,
+          7,
+          0,
+          0,
+          928,
+          0,
+          0,
+          0,
+          44
+        ],
+        [
+          1,
+          311,
+          20506,
+          78,
+          0,
+          189,
+          291,
+          0,
+          43,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          1045,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          9240,
+          0,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          86,
+          22,
+          0,
+          0,
+          1492,
+          0,
+          0,
+          0,
+          327
+        ],
+        [
+          1,
+          0,
+          260,
+          1,
+          106,
+          0,
+          13193,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20254,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2344,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          0,
+          0,
+          43,
+          0,
+          0,
+          0,
+          224
+        ]
+      ]
+    },
+    "with_threshold": {
+      "macro_f1": 0.8901,
+      "benign_false_alarm_rate": 0.0092,
+      "attack_missed_rate": 0.0,
+      "attack_wrong_type_rate": 0.0368,
+      "per_class_recall": {
+        "BENIGN": 0.9908,
+        "LDAP": 0.8041,
+        "MSSQL": 0.9572,
+        "NTP": 0.9933,
+        "NetBIOS": 0.9992,
+        "SNMP": 0.7743,
+        "SSDP": 0.9729,
+        "Syn": 1.0,
+        "TFTP": 0.9996,
+        "UDPLag": 0.8175
+      },
+      "confusion_labels": [
+        "BENIGN",
+        "LDAP",
+        "MSSQL",
+        "NTP",
+        "NetBIOS",
+        "SNMP",
+        "SSDP",
+        "Syn",
+        "TFTP",
+        "UDPLag"
+      ],
+      "confusion": [
+        [
+          647,
+          0,
+          0,
+          2,
+          1,
+          2,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          4019,
+          7,
+          0,
+          0,
+          928,
+          0,
+          0,
+          0,
+          44
+        ],
+        [
+          1,
+          311,
+          20506,
+          78,
+          0,
+          189,
+          291,
+          0,
+          43,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          1045,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          9240,
+          0,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          86,
+          22,
+          0,
+          0,
+          1492,
+          0,
+          0,
+          0,
+          327
+        ],
+        [
+          1,
+          0,
+          260,
+          1,
+          106,
+          0,
+          13193,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20255,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2344,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          0,
+          0,
+          43,
+          0,
+          0,
+          0,
+          224
+        ]
+      ]
+    }
+  },
+  "tuning_trials": [
+    {
+      "max_depth": null,
+      "macro_f1": 0.8899,
+      "benign_fa": 0.0092
+    },
+    {
+      "max_depth": 24,
+      "macro_f1": 0.89,
+      "benign_fa": 0.0092
+    },
+    {
+      "max_depth": 14,
+      "macro_f1": 0.89,
+      "benign_fa": 0.0092
+    },
+    {
+      "max_depth": 24,
+      "min_samples_leaf": 1,
+      "macro_f1": 0.89,
+      "benign_fa": 0.0092
+    },
+    {
+      "max_depth": 24,
+      "min_samples_leaf": 3,
+      "macro_f1": 0.8882,
+      "benign_fa": 0.0077
+    },
+    {
+      "max_depth": 24,
+      "min_samples_leaf": 10,
+      "macro_f1": 0.882,
+      "benign_fa": 0.0061
+    },
+    {
+      "max_depth": 24,
+      "min_samples_leaf": 1,
+      "class_weight": "balanced_subsample",
+      "macro_f1": 0.89,
+      "benign_fa": 0.0092
+    },
+    {
+      "max_depth": 24,
+      "min_samples_leaf": 1,
+      "class_weight": null,
+      "macro_f1": 0.863,
+      "benign_fa": 0.0092
+    }
+  ]
+}
