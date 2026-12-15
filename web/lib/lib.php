@@ -2,6 +2,20 @@
 declare(strict_types=1);
 $GLOBALS['cfg'] = require __DIR__ . '/config.php';
 
+// Web requests: never print PHP errors (paths, stack traces) to the browser; answer with JSON the pages can understand.
+if (PHP_SAPI !== 'cli') {
+    ini_set('display_errors', '0');
+    set_exception_handler(function (Throwable $e): void {
+        error_log('DDoS Sentry: ' . $e);
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(['error' => $e instanceof PDOException
+            ? 'database unavailable: is MySQL running and has xampp_setup.bat been run?'
+            : 'internal server error']);
+    });
+}
+
 const SETTING_RULES = [   // key => [min, max, default]  (names match the Python Settings used by the detector)
     'window_s' => [5, 60, 10], 'min_flagged' => [1, 100000, 10], 'high_at' => [1, 10000000, 1000],
     'medium_at' => [1, 10000000, 100], 'conf_min' => [0.5, 1.0, 0.8],
