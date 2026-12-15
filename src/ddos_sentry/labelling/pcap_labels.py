@@ -4,7 +4,8 @@
              attacker packets carry (NTP, SNMP, LDAP, ... TCP_SYN -> Syn, ZERO_UDP -> UDPLag). Other flows are BENIGN.
              A flow whose attacker packets carry no known signature is DROPPED and counted, never guessed.
   capture  - our lab: one attack per capture, so every flow that involves the attacker gets the capture's label.
-  benign   - a capture with no attack: every flow is BENIGN."""
+  benign   - a capture with no attack: every flow is BENIGN.
+  csv_join - corrected CIC-IDS2017: join our flows to the corrected CSV on 5-tuple + time (labelling/csv_join.py)."""
 from collections import Counter
 
 from scapy.all import IP, PcapReader
@@ -17,7 +18,7 @@ SIG2CLASS = {"NTP": "NTP", "DNS": "DNS", "LDAP": "LDAP", "MSSQL": "MSSQL", "NetB
 MIN_SHARE = 0.6        # the top signature must hold this share of a flow's attacker packets
 
 
-def extract_labelled(pcap, prof, method, attackers=(), label=None):
+def extract_labelled(pcap, prof, method, attackers=(), label=None, csv_index=None):
     """Returns (flows, labels, stats). labels[i] is a class name or None (= drop: label unknown)."""
     v5.apply_profile(prof)
     table = v5.FlowTable.from_profile(prof)
@@ -40,6 +41,11 @@ def extract_labelled(pcap, prof, method, attackers=(), label=None):
                 if s:
                     sigs.setdefault(flow.flow_id, Counter())[s] += 1
     flows = table.finish()
+    if method == "csv_join":
+        from ddos_sentry.labelling.csv_join import label_flows
+        labels, why = label_flows(flows, csv_index)
+        return flows, labels, {"packets": total, "ignored_packets": ignored, "flows": len(flows), "dropped": why,
+                               "evictions": table.evictions}
     labels, why = [], Counter()
     for f in flows:
         involved = f.source[0] in attackers or f.destination[0] in attackers

@@ -5,7 +5,7 @@
 | CICDDoS2019 day 2018-12-01, PCAP slices `dec_*.pcap` | training (first 70 % of each capture's time) and validation (last 30 %) | payload signature of the attacker packets of each flow (`labelling/pcap_labels.py`); other flows BENIGN; flows without a known signature dropped and counted | in use |
 | CICDDoS2019 day 2018-11-03, slices `slice_*.pcap` | **holdout**, evaluated once per frozen model | same | in use |
 | Own capture `normal_traffic_5min.pcap` | benign training | whole capture BENIGN | in use (5 min only) |
-| Corrected CIC-IDS2017 (KU Leuven) + UNB PCAPs | benign traffic, HTTP floods, slow HTTP | join our flows to the corrected CSV on 5-tuple + time; "Attempted" → BENIGN; unmatched counted | **not downloaded yet** (~8-13 GB per day of PCAP) |
+| Corrected CIC-IDS2017 (KU Leuven) + UNB PCAPs | benign traffic, HTTP floods, slow HTTP | `labelling/csv_join.py`: join our flows to the corrected CSV on 5-tuple + time overlap; "Attempted" → BENIGN; port scan, botnet and other out-of-scope attacks dropped; unmatched or conflicting flows dropped and counted | corrected CSVs downloaded; PCAPs downloading. Prepare: `python scripts/data/cicids2017/prepare_cuts.py <pcap folder>` (Monday 1 benign hour, the four Wednesday DoS attacks as separate files, Friday DDoS = holdout) |
 | Lab captures (docs/LAB.md) | benign hours + one capture per attack | capture = label | **not captured yet** |
 | StopDDoS captures | independent reflection test set | capture = label | not downloaded |
 

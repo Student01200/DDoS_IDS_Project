@@ -41,7 +41,18 @@ def one(job):
     _, prof = profiles.get(prof_name)
     path = Path(raw_dir) / cap["file"]
     t0 = time.time()
-    flows, labels, st = extract_labelled(path, prof, cap["method"], cap.get("attackers", ()), cap.get("label"))
+    index = None
+    if cap["method"] == "csv_join":          # "labels": "CICIDS2017_improved.zip:wednesday.csv" (or a plain .csv path)
+        from ddos_sentry.labelling.csv_join import CsvIndex, load_csv
+        src, _, member = cap["labels"].partition(":")
+        src = Path(raw_dir) / src
+        if member:
+            import zipfile
+            with zipfile.ZipFile(src) as z, z.open(member) as fh:
+                index = CsvIndex(load_csv(fh))
+        else:
+            index = CsvIndex(load_csv(src))
+    flows, labels, st = extract_labelled(path, prof, cap["method"], cap.get("attackers", ()), cap.get("label"), index)
     feats = pd.DataFrame([v5.features_for(f, prof) for f in flows], columns=v5.FEATURES)
     meta = pd.DataFrame({
         "capture": cap["file"], "day": cap["day"], "source": cap["source"],
