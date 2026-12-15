@@ -49,14 +49,14 @@ def run_live(sensor, iface, outbox, args):
                 return 2
             if now - last_tick >= 1:
                 last_tick = now
-                outbox.add(*sensor.tick(now))
+                outbox.add(*sensor.tick(now), sensor.take_incidents())
             if args.url and now - last_cfg >= 30:
                 last_cfg = now
                 try:
                     apply_remote(sensor, fetch_settings(args.url, args.ingest_key))
                 except (urllib.error.URLError, OSError, ValueError, KeyError) as e:
                     print("could not read settings, keeping the current ones:", getattr(e, "reason", e), file=sys.stderr)
-            if args.url and now - last_send >= 3 and (outbox.alerts or outbox.traffic):
+            if args.url and now - last_send >= 3 and (outbox.alerts or outbox.traffic or outbox.incidents):
                 last_send = now
                 outbox.send(args.url, args.ingest_key)
             if int(now) % 30 == 0 and now - getattr(run_live, "_p", 0) > 5:
@@ -69,7 +69,7 @@ def run_live(sensor, iface, outbox, args):
             sn.stop()
         except Exception:
             pass
-        outbox.add(*sensor.tick(final=True))
+        outbox.add(*sensor.tick(final=True), sensor.take_incidents())
         if args.url:
             outbox.send(args.url, args.ingest_key)
         print("stopped. dropped packets:", dropped[0], "| unsent (alerts,traffic):", outbox.pending())

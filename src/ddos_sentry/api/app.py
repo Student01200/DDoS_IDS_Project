@@ -16,25 +16,22 @@ import hmac
 import os
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
 from flask import Flask, jsonify, request
 
 from ddos_sentry import detection as core
-from ddos_sentry.features import extractor as v5
+from ddos_sentry.detection import model_bundle
+from ddos_sentry.features import profiles
 
 MAX_FLOWS = 20000
 
 
 def load_model(path):
-    path = Path(path)
-    saved = joblib.load(path)
-    feats = list(saved["features"])
-    if feats != v5.FEATURES:
-        raise ValueError("model feature list differs from the extractor FEATURES (feature schema mismatch)")
-    sha = hashlib.sha256(path.read_bytes()).hexdigest()
-    return saved["model"], feats, sha
+    """Same loader as the sensor: model + model card, checked against config/extraction.yaml."""
+    b = model_bundle.load(path, expected_profile=profiles.from_config())
+    sha = hashlib.sha256(Path(b.path).read_bytes()).hexdigest()
+    return b, sha
 
 
 def create_app(model_path=None, api_key=None):
@@ -42,10 +39,14 @@ def create_app(model_path=None, api_key=None):
     api_key = api_key if api_key is not None else os.environ.get("DDOS_API_KEY", "")
     if not api_key and os.environ.get("DDOS_API_DEV") != "1":
         raise RuntimeError("DDOS_API_KEY is not set (set it, or DDOS_API_DEV=1 for local development only)")
-    model, feats, sha = load_model(model_path)
+    bundle, sha = load_model(model_path)
+    model, feats = bundle.model, bundle.features
+    det = core.Detector(bundle)
+    min_packets = bundle.profile.get("min_packets", 2)
     app = Flask(__name__)
-    app.config["MODEL_INFO"] = {"file": Path(model_path).name, "sha256": sha, "features": feats,
-                                "classes": [str(c) for c in model.classes_]}
+    app.config["MODEL_INFO"] = {"file": bundle.version, "sha256": sha, "features": feats,
+                                "classes": [str(c) for c in model.classes_], "extraction_profile": bundle.profile_name,
+                                "threshold": bundle.threshold}
 
     def authorised():
         if not api_key:
@@ -69,13 +70,12 @@ def create_app(model_path=None, api_key=None):
 
     def score(X):
         packets = (X["Total Fwd Packets"] + X["Total Backward Packets"]).to_numpy()
-        ok = packets >= 2
+        ok = packets >= min_packets
         pred = np.array(["BENIGN"] * len(X), dtype=object)
         conf = np.zeros(len(X))
         if ok.any():
             proba = model.predict_proba(X.loc[ok, feats])
-            idx = proba.argmax(axis=1)
-            pred[ok] = model.classes_[idx]
+            pred[ok] = det._predict(X.loc[ok, feats])[0]
             conf[ok] = proba.max(axis=1)
         return pred, conf, ok, packets
 
@@ -95,7 +95,7 @@ def create_app(model_path=None, api_key=None):
         out = []
         for i, f in enumerate(flows):
             if not ok[i]:
-                out.append({"id": f.get("id"), "result": "Unscored", "reason": "fewer than 2 packets"})
+                out.append({"id": f.get("id"), "result": "Unscored", "reason": f"fewer than {min_packets} packets"})
                 continue
             attack = pred[i] != "BENIGN"
             out.append({"id": f.get("id"), "result": "Attack" if attack else "Normal",

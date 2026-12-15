@@ -8,7 +8,6 @@ import pytest
 from scapy.all import IP, UDP, Raw
 
 from ddos_sentry import detection as core
-from ddos_sentry.features import extractor as v5
 from ddos_sentry.sensor import main as sn
 
 
@@ -21,10 +20,7 @@ class StubModel:
 
 
 def detector(label):
-    d = core.Detector.__new__(core.Detector)
-    d.model, d.features = StubModel(label), list(v5.FEATURES)
-    core.configure_v5()
-    return d
+    return core.Detector.with_model(StubModel(label))
 
 
 def pkt(t, src, sport, dst="192.168.50.4", dport=123, n=48):

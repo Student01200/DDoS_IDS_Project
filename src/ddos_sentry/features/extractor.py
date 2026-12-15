@@ -16,7 +16,7 @@ New: FlowTable class (same object can be fed by a live sniffer later),
 import argparse
 import math
 import statistics
-from collections import Counter, namedtuple
+from collections import Counter, OrderedDict, namedtuple
 from datetime import datetime
 from pathlib import Path
 
@@ -100,11 +100,24 @@ class Flow:
 
 
 class FlowTable:
+    """Groups packets into bidirectional flows. Timeouts:
+      idle   - a flow is closed when no packet arrived for `timeout` seconds (timeout_mode="idle"; "start" = since first)
+      active - a flow older than `active_timeout` seconds is closed and the rest continues as a NEW flow, so a flood
+               that never pauses on one 5-tuple is still scored every few seconds (None = off, as in CICFlowMeter CSVs)
+    Memory is bounded: at most `max_flows` open flows; the least recently updated one is closed ("EVICTED", still
+    scored) when a new flow needs room, and `evictions` counts how often that happened."""
+
     def __init__(self, fin_mode="none", rst_mode="close", timeout_mode="idle",
-                 timeout=120.0):
+                 timeout=120.0, active_timeout=None, max_flows=200_000):
         self.fin_mode, self.rst_mode = fin_mode, rst_mode
         self.timeout_mode, self.timeout = timeout_mode, timeout
-        self.active, self.done, self.counter = {}, [], 0
+        self.active_timeout, self.max_flows = active_timeout, max_flows
+        self.active, self.done, self.counter = OrderedDict(), [], 0
+        self.evictions = 0
+
+    @classmethod
+    def from_profile(cls, prof, max_flows=200_000):
+        return cls(prof["fin_mode"], prof["rst_mode"], "idle", prof["idle_timeout"], prof.get("active_timeout"), max_flows)
 
     def _close(self, key, reason):
         flow = self.active.pop(key)
@@ -122,10 +135,19 @@ class FlowTable:
             if expired:
                 self._close(key, "TIMEOUT")
                 flow = None
+            elif self.active_timeout is not None and (p.ts - flow.first) > self.active_timeout:
+                self._close(key, "ACTIVE_TIMEOUT")
+                flow = None
         if flow is None:
+            if len(self.active) >= self.max_flows:
+                oldest = next(iter(self.active))
+                self._close(oldest, "EVICTED")
+                self.evictions += 1
             self.counter += 1
             flow = Flow(self.counter, p)
             self.active[key] = flow
+        else:
+            self.active.move_to_end(key)
         flow.add(p)
         if p.proto == 6:
             if self.fin_mode == "first" and p.flags & FIN:
@@ -134,9 +156,12 @@ class FlowTable:
                 self._close(key, "RST")
 
     def expire(self, now):
-        """For live capture: close flows idle longer than the timeout."""
+        """For live capture: close flows idle longer than the timeout, and flows older than the active timeout."""
         for key in [k for k, f in self.active.items() if now - f.last > self.timeout]:
             self._close(key, "TIMEOUT")
+        if self.active_timeout is not None:
+            for key in [k for k, f in self.active.items() if now - f.first > self.active_timeout]:
+                self._close(key, "ACTIVE_TIMEOUT")
 
     def finish(self):
         for key in list(self.active):
@@ -144,13 +169,21 @@ class FlowTable:
         return self.done
 
 
-def features_for(f, flag_mode="binary"):
+def features_for(f, flag_mode="binary", first_packet_twice=None):
+    """The 20 features of one flow. `flag_mode` may also be a profile dict (see profiles.py).
+    first_packet_twice: CSV imitation (CICFlowMeter counts the first packet twice in Packet Length Mean).
+    With a flag-mode string the old behaviour (True) is kept for the CSV-comparison scripts; profiles set it."""
+    if isinstance(flag_mode, dict):
+        first_packet_twice = flag_mode.get("first_packet_twice", False)
+        flag_mode = flag_mode["flag_mode"]
+    if first_packet_twice is None:
+        first_packet_twice = True
     dur_us = to_us(f.last - f.first)
     dur_s = dur_us / 1_000_000
     flow_iat, fwd_iat, bwd_iat = gaps_us(f.all_t), gaps_us(f.fwd_t), gaps_us(f.bwd_t)
     ref = list(f.all_len)
-    if ref:
-        ref.insert(0, ref[0])   # first packet counted twice: matched 349/349 testable training rows
+    if ref and first_packet_twice:
+        ref.insert(0, ref[0])   # CSV imitation only: first packet counted twice (matched 349/349 testable CSV rows)
     if flag_mode == "csv":
         # CIC CSV convention observed on SYN-flood rows (15/15 aligned flows): ACK column = 1 when a physical SYN
         # is present, SYN column = 0. Also lowered live benign false alarms 9 -> 3. Validated for TCP only.
@@ -192,12 +225,34 @@ def diagnostics_for(row, f):
 
 
 def extract(pcap, args):
-    table = FlowTable(args.fin_mode, args.rst_mode, args.timeout_mode, args.timeout)
+    table = FlowTable(args.fin_mode, args.rst_mode, args.timeout_mode, args.timeout, getattr(args, "active_timeout", None))
     total = ignored = 0
     with PcapReader(str(pcap)) as reader:
         for packet in reader:
             total += 1
             p = parse_packet(packet, total, args.payload_mode)
+            if p is None:
+                ignored += 1
+                continue
+            table.add_packet(p)
+    return table.finish(), total, ignored
+
+
+def apply_profile(prof):
+    """Set module-level options a profile controls (integer-microsecond rounding)."""
+    global ROUND_US
+    ROUND_US = bool(prof.get("round_us", False))
+
+
+def extract_with_profile(pcap, prof):
+    """Flows of a pcap exactly as the sensor builds them with this profile (used to build training data)."""
+    apply_profile(prof)
+    table = FlowTable.from_profile(prof)
+    total = ignored = 0
+    with PcapReader(str(pcap)) as reader:
+        for packet in reader:
+            total += 1
+            p = parse_packet(packet, total, prof["payload_mode"])
             if p is None:
                 ignored += 1
                 continue
