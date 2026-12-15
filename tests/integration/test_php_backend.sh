@@ -97,6 +97,26 @@ ok "register 3rd allowed in the hour" "$(code -X POST $J -d '{"username":"self4"
 ok "register rate limit (4th in the hour)" "$(code -X POST $J -d '{"username":"self5","password":"SelfPass12345"}' $B/register.php)" 429
 ok "reject pending account (delete)" "$(code -b $T/a.jar -X POST $J -H "X-CSRF-Token: $CSRF" -d '{"delete":"self3"}' $B/users.php)" 200
 ok "register page served" "$(code http://127.0.0.1:8099/register.html)" 200
+# --- phase 6: incidents and sensor heartbeat ---
+NOWI=$(date +%s)
+INC='{"incidents":[{"incident_key":"abcdef0123456789","dst_ip":"192.168.56.10","family":"TCP SYN flood","start":'$NOWI',"end":'$((NOWI+20))',"windows":2,"peak_flagged":3000,"peak_severity":"High","attack_types":{"Syn":1,"SYN flood (rate rule)":1},"detectors":["rule","model"],"status":"open"}],"alerts":[{"window_start":'$NOWI',"dst_ip":"192.168.56.10","attack_type":"SYN flood (rate rule)","family":"TCP SYN flood","type_confidence":1,"severity":"High","flagged":3000,"flows":3000,"model_version":"rule:volumetric@1","detector":"rule","incident_key":"abcdef0123456789","type_mix":{"SYN without ACK":3000}},{"window_start":'$((NOWI+10))',"dst_ip":"192.168.56.10","attack_type":"Syn","family":"TCP SYN flood","type_confidence":0.99,"severity":"Medium","flagged":120,"flows":121,"model_version":"rf_v4@x","detector":"model","incident_key":"abcdef0123456789","type_mix":{"Syn":120}}]}'
+R=$(curl -s -X POST $J -H 'X-Ingest-Key: ingestkey' -d "$INC" $B/ingest.php)
+ok "ingest incident saved" "$(echo "$R" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["incidents_saved"],d["alerts_saved"])')" "1 2"
+ok "incident listed once" "$(curl -s -b $T/a.jar $B/incidents.php | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["total"],d["items"][0]["windows"],sorted(d["items"][0]["detectors"]))')" "1 2 ['model', 'rule']"
+IID=$(curl -s -b $T/a.jar $B/incidents.php | python3 -c 'import sys,json;print(json.load(sys.stdin)["items"][0]["id"])')
+ok "incident detail has its windows" "$(curl -s -b $T/a.jar "$B/incidents.php?id=$IID" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(len(d["alerts"]),d["alerts"][0]["detector"])')" "2 rule"
+UPD=$(echo "$INC" | python3 -c 'import sys,json;d=json.load(sys.stdin);i=d["incidents"][0];i.update(windows=5,status="closed");print(json.dumps({"incidents":[i]}))')
+curl -s -o /dev/null -X POST $J -H 'X-Ingest-Key: ingestkey' -d "$UPD" $B/ingest.php
+ok "incident update is an upsert" "$(curl -s -b $T/a.jar $B/incidents.php | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["total"],d["items"][0]["windows"],d["items"][0]["state"])')" "1 5 closed"
+ok "bad incident key rejected" "$(code -X POST $J -H 'X-Ingest-Key: ingestkey' -d '{"incidents":[{"incident_key":"NOT-HEX","dst_ip":"1.1.1.1","family":"x","start":1,"end":2,"windows":1,"peak_flagged":1,"peak_severity":"Low"}]}' $B/ingest.php)" 400
+ok "viewer cannot change incident" "$(code -b $T/v.jar -X POST $J -H "X-CSRF-Token: $VCSRF" -d '{"id":'$IID',"status":"Resolved"}' $B/incidents.php)" 403
+ok "admin acknowledges incident" "$(code -b $T/a.jar -X POST $J -H "X-CSRF-Token: $CSRF" -d '{"id":'$IID',"status":"Acknowledged"}' $B/incidents.php)" 200
+ok "heartbeat needs key" "$(code -X POST $J -d '{"sensor_id":"s1","model_version":"m"}' $B/heartbeat.php)" 401
+ok "heartbeat ok" "$(code -X POST $J -H 'X-Ingest-Key: ingestkey' -d '{"sensor_id":"lab-pc","packets":10,"flows":3,"dropped":0,"evictions":0,"model_version":"rf_v4@x","profile":"live_v4","monitoring":true}' $B/heartbeat.php)" 201
+ok "sensor online" "$(curl -s -b $T/a.jar $B/heartbeat.php | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["any_online"],d["sensors"][0]["sensor_id"])')" "True lab-pc"
+php -r '$p=new PDO(getenv("DDOS_DB_DSN"));$p->exec("UPDATE sensor_status SET last_seen=last_seen-120");'
+ok "sensor offline after 90 s" "$(curl -s -b $T/a.jar $B/heartbeat.php | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["any_online"],d["sensors"][0]["online"])')" "False False"
+ok "heartbeat GET needs login" "$(code $B/heartbeat.php)" 401
 pkill -f "ddos_sentry.api" ; sleep 1
 ok "analyze fails closed when Flask is down" "$(code -b $T/a.jar -X POST $J -H "X-CSRF-Token: $CSRF" -d @$T/an.json $B/analyze.php)" 503
 # logout invalidates

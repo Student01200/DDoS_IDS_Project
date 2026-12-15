@@ -33,6 +33,7 @@ from ddos_sentry.detection.incidents import IncidentTracker
 from ddos_sentry.detection.volumetric import VolumetricRule
 from ddos_sentry.features import extractor as v5
 from ddos_sentry.features import profiles
+from ddos_sentry.sensor import heartbeat
 from ddos_sentry.sensor.capture import run_live
 from ddos_sentry.sensor.config_remote import apply_remote, fetch_settings
 from ddos_sentry.sensor.outbox import Outbox
@@ -275,6 +276,7 @@ def main():
             Path(args.json_out).with_suffix(".incidents.json").write_text(json.dumps(incs), encoding="utf-8")
         if args.url:
             ok = outbox.send(args.url, args.ingest_key)
+            heartbeat.send(args.url, args.ingest_key, heartbeat.payload(sensor, 0, mode="replay"))
             print("sent to backend" if ok else f"backend unreachable - kept in {args.spool} (re-run the sensor to resend)")
         return 0
     return run_live(sensor, args.iface, outbox, args) or 0

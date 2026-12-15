@@ -41,3 +41,4 @@ data/processed/
 !models/*/model.joblib
 !models/*/model_card.json
 *.egg-info/
+!reports/*.csv

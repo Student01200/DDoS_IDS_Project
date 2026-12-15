@@ -117,11 +117,37 @@ function insert_alert(array $a, string $source): int {
     if (!filter_var($a['dst_ip'], FILTER_VALIDATE_IP)) { fail('bad dst_ip'); }
     if ((int) $a['flagged'] < 1) { fail('alert must be backed by at least one flagged flow'); }
     $mix = is_string($a['type_mix'] ?? null) ? $a['type_mix'] : json_encode($a['type_mix'] ?? new stdClass());
-    $st = db()->prepare('INSERT INTO alerts(window_start,dst_ip,attack_type,family,type_confidence,severity,flagged,flows,share,sources,packets,type_mix,model_version,source)
-                         VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    $det = in_array($a['detector'] ?? 'model', ['model', 'rule'], true) ? ($a['detector'] ?? 'model') : 'model';
+    $ik = isset($a['incident_key']) && preg_match('/^[0-9a-f]{8,32}$/', (string) $a['incident_key']) ? $a['incident_key'] : null;
+    $st = db()->prepare('INSERT INTO alerts(window_start,dst_ip,attack_type,family,type_confidence,severity,flagged,flows,share,sources,packets,type_mix,model_version,source,detector,incident_key)
+                         VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
     $st->execute([(int) $a['window_start'], $a['dst_ip'], mb_substr((string) $a['attack_type'], 0, 64), mb_substr((string) $a['family'], 0, 64),
         round((float) $a['type_confidence'], 3), $a['severity'], (int) $a['flagged'], (int) $a['flows'],
         round((float) ($a['share'] ?? 0), 3), (int) ($a['sources'] ?? 0), (int) ($a['packets'] ?? 0), $mix,
-        mb_substr((string) $a['model_version'], 0, 80), mb_substr($source, 0, 80)]);
+        mb_substr((string) $a['model_version'], 0, 80), mb_substr($source, 0, 80), $det, $ik]);
     return (int) db()->lastInsertId();
+}
+
+/** Insert or update an incident sent by the sensor (it sends the latest state each time it changes). */
+function upsert_incident(array $i): void {
+    foreach (['incident_key', 'dst_ip', 'family', 'start', 'end', 'windows', 'peak_flagged', 'peak_severity'] as $k) {
+        if (!isset($i[$k]) || $i[$k] === '') { fail("incident missing '$k'"); }
+    }
+    if (!preg_match('/^[0-9a-f]{8,32}$/', (string) $i['incident_key'])) { fail('bad incident_key'); }
+    if (!filter_var($i['dst_ip'], FILTER_VALIDATE_IP)) { fail('bad incident dst_ip'); }
+    if (!in_array($i['peak_severity'], ['Low', 'Medium', 'High'], true)) { fail('bad incident severity'); }
+    $state = ($i['status'] ?? 'open') === 'closed' ? 'closed' : 'open';
+    $types = json_encode(is_array($i['attack_types'] ?? null) ? $i['attack_types'] : new stdClass());
+    $dets = implode(',', array_filter(array_map(fn($d) => in_array($d, ['model', 'rule'], true) ? $d : null, (array) ($i['detectors'] ?? []))));
+    $vals = [mb_substr((string) $i['family'], 0, 64), (int) $i['start'], (int) $i['end'], (int) $i['windows'], (int) $i['peak_flagged'],
+             $i['peak_severity'], $types, $dets, $state];
+    $up = db()->prepare('UPDATE incidents SET family=?, start_ts=?, end_ts=?, windows=?, peak_flagged=?, peak_severity=?, attack_types=?, detectors=?, state=? WHERE incident_key=?');
+    $up->execute([...$vals, $i['incident_key']]);
+    if ($up->rowCount() === 0) {
+        $chk = db()->prepare('SELECT 1 FROM incidents WHERE incident_key = ?'); $chk->execute([$i['incident_key']]);
+        if (!$chk->fetch()) {
+            db()->prepare('INSERT INTO incidents(family,start_ts,end_ts,windows,peak_flagged,peak_severity,attack_types,detectors,state,incident_key,dst_ip)
+                           VALUES(?,?,?,?,?,?,?,?,?,?,?)')->execute([...$vals, $i['incident_key'], $i['dst_ip']]);
+        }
+    }
 }
