@@ -86,6 +86,25 @@ def choose_threshold(model, Xv, yv, target_fa):
     return 0.95
 
 
+def choose_threshold_window(model, Xv, va, min_flagged=10, window_s=10, max_fa_windows=0, floor=0.5):
+    """Rule fixed before any holdout was looked at for rf_v6 (see reports/rf_v5_findings.md): the sensor alerts per
+    (destination, window) when >= min_flagged flows are flagged, so the threshold is judged the same way.
+    Val flows are grouped by (capture, destination, window of their end time); a window with no attack flow is a
+    benign window. Returns the lowest threshold >= floor whose benign windows on val raise <= max_fa_windows alerts."""
+    _, p_att = predict_with_threshold(model, Xv, 0.5)
+    w = pd.DataFrame({"cap": va["capture"].to_numpy(), "dst": va["dst_ip"].to_numpy(),
+                      "win": (va["end"].to_numpy() // window_s).astype(np.int64),
+                      "attack": (va["Label"] != "BENIGN").to_numpy(), "p": p_att})
+    is_attack_win = w.groupby(["cap", "dst", "win"])["attack"].transform("any")
+    b = w[~is_attack_win]
+    scan = []
+    for thr in np.round(np.arange(floor, 0.96, 0.05), 2):
+        fa = int((b[b.p >= thr].groupby(["cap", "dst", "win"]).size() >= min_flagged).sum())
+        scan.append({"threshold": float(thr), "benign_window_alerts": fa})
+    ok = [r["threshold"] for r in scan if r["benign_window_alerts"] <= max_fa_windows]
+    return (ok[0] if ok else 0.95), scan
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default="data/processed/live_v4/flows.csv.gz")
@@ -93,6 +112,9 @@ def main(argv=None):
     ap.add_argument("--name", default="rf_v4")
     ap.add_argument("--cap", type=int, default=20000, help="max training rows per class")
     ap.add_argument("--target-fa", type=float, default=0.01, help="benign flow false-alarm rate for the threshold")
+    ap.add_argument("--threshold-rule", choices=["window", "flow"], default="window",
+                    help="window: benign (destination, 10 s) windows on val must raise no alert (rf_v6 on); "
+                         "flow: benign flow false-alarm rate <= --target-fa (rf_v4, rf_v5)")
     ap.add_argument("--tune", action="store_true", help="tune one setting at a time on the val split")
     a = ap.parse_args(argv)
     prof_name, prof = profiles.get(a.profile)
@@ -121,7 +143,14 @@ def main(argv=None):
                     best = (score, v)
             chosen[key] = best[1]
     model = make_rf(**chosen).fit(Xt, yt)
-    thr = choose_threshold(model, Xv, yv, a.target_fa)
+    scan = None
+    if a.threshold_rule == "window":
+        thr, scan = choose_threshold_window(model, Xv, va)
+        print("threshold scan (benign windows on val):", scan)
+        rule = "lowest attack probability >= 0.5 with no alert from benign (destination, 10 s) windows on val (>= 10 flagged flows)"
+    else:
+        thr = choose_threshold(model, Xv, yv, a.target_fa)
+        rule = f"lowest attack probability with benign flow false-alarm rate <= {a.target_fa} on val"
     val_argmax, val_thr = evaluate(model, Xv, yv), evaluate(model, Xv, yv, thr)
     print("validation (argmax):    ", {k: val_argmax[k] for k in ("macro_f1", "benign_false_alarm_rate", "attack_missed_rate", "attack_wrong_type_rate")})
     print(f"validation (threshold {thr}):", {k: val_thr[k] for k in ("macro_f1", "benign_false_alarm_rate", "attack_missed_rate", "attack_wrong_type_rate")})
@@ -136,7 +165,7 @@ def main(argv=None):
         "name": a.name, "algorithm": "RandomForestClassifier", "params": {**make_rf(**chosen).get_params(), "n_jobs": None},
         "features": list(FEATURES), "extraction_profile": {"name": prof_name, **prof},
         "classes": [str(c) for c in model.classes_], "threshold": thr,
-        "threshold_rule": f"lowest attack probability with benign flow false-alarm rate <= {a.target_fa} on val",
+        "threshold_rule": rule, "threshold_scan": scan,
         "training_data": {"file": a.data, "sha256": data_sha, "rows_train": int(len(tr)), "rows_val": int(len(va)),
                           "manifest": str(manifest),
                           "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest() if manifest.is_file() else None,
