@@ -16,7 +16,7 @@ $t->execute([$now - 3600]);
 $series = $t->fetchAll();
 $d = db()->prepare('SELECT attack_type, COUNT(*) n FROM alerts WHERE window_start >= ? GROUP BY attack_type ORDER BY n DESC');
 $d->execute([$day]);
-$recent = db()->query('SELECT id, window_start, dst_ip, attack_type, family, severity, flagged, status FROM alerts ORDER BY window_start DESC, id DESC LIMIT 8')->fetchAll();
+$recent = db()->query('SELECT id, window_start, dst_ip, attack_type, family, severity, flagged, status, detector FROM alerts ORDER BY window_start DESC, id DESC LIMIT 8')->fetchAll();
 $s = get_settings();
 out(['status' => $s['monitoring_enabled'] ? ($last >= $hot ? 'Under attack' : 'Normal') : 'Monitoring disabled',
      'last_alert_at' => $last ?: null, 'alerts_24h' => $counts, 'traffic' => $series,

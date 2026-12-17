@@ -24,7 +24,9 @@ CREATE TABLE IF NOT EXISTS alerts (
   sources INT NOT NULL DEFAULT 0,
   packets BIGINT NOT NULL DEFAULT 0,
   type_mix TEXT NOT NULL,                      -- JSON {"NTP": 120, "DNS": 3}
-  model_version VARCHAR(80) NOT NULL,          -- no alert without the model that produced it
+  model_version VARCHAR(80) NOT NULL,          -- no alert without the model (or rule) that produced it
+  detector VARCHAR(16) NOT NULL DEFAULT 'model',  -- 'model' (Random Forest) or 'rule' (packet-rate rule)
+  incident_key VARCHAR(32) NULL,               -- the incident this window belongs to
   source VARCHAR(80) NOT NULL DEFAULT 'sensor',
   status ENUM('New','Acknowledged','Resolved') NOT NULL DEFAULT 'New',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -38,4 +40,29 @@ CREATE TABLE IF NOT EXISTS audit_log (
   id INT AUTO_INCREMENT PRIMARY KEY, username VARCHAR(64) NULL, action VARCHAR(64) NOT NULL,
   detail VARCHAR(255) NULL, ip VARCHAR(45) NULL, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX (action, ip, created_at)
+) ENGINE=InnoDB;
+
+-- One incident = consecutive alert windows for the same destination and attack family (closed after 60 s quiet).
+CREATE TABLE IF NOT EXISTS incidents (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  incident_key VARCHAR(32) NOT NULL UNIQUE,
+  dst_ip VARCHAR(45) NOT NULL,
+  family VARCHAR(64) NOT NULL,
+  start_ts BIGINT NOT NULL, end_ts BIGINT NOT NULL,
+  windows INT NOT NULL, peak_flagged INT NOT NULL,
+  peak_severity ENUM('Low','Medium','High') NOT NULL,
+  attack_types TEXT NOT NULL,                  -- JSON {"NTP": 12, "UDP flood (rate rule)": 3}
+  detectors VARCHAR(64) NOT NULL,              -- e.g. "model,rule"
+  state ENUM('open','closed') NOT NULL DEFAULT 'open',
+  status ENUM('New','Acknowledged','Resolved') NOT NULL DEFAULT 'New',
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX (start_ts), INDEX (state)
+) ENGINE=InnoDB;
+-- Last heartbeat of each sensor (every 30 s). The dashboard shows "Sensor offline" after 90 s without one.
+CREATE TABLE IF NOT EXISTS sensor_status (
+  sensor_id VARCHAR(64) PRIMARY KEY,
+  last_seen BIGINT NOT NULL,
+  packets BIGINT NOT NULL DEFAULT 0, flows BIGINT NOT NULL DEFAULT 0, dropped BIGINT NOT NULL DEFAULT 0,
+  evictions BIGINT NOT NULL DEFAULT 0, model_version VARCHAR(80) NOT NULL, profile VARCHAR(32) NOT NULL DEFAULT '',
+  monitoring TINYINT NOT NULL DEFAULT 1, mode VARCHAR(16) NOT NULL DEFAULT 'live'
 ) ENGINE=InnoDB;

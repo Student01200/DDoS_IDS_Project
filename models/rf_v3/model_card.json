@@ -1,0 +1,68 @@
+{
+  "name": "rf_v3",
+  "algorithm": "RandomForestClassifier",
+  "params": {
+    "n_estimators": 100,
+    "random_state": 0
+  },
+  "features": [
+    "Flow Duration",
+    "Total Fwd Packets",
+    "Total Backward Packets",
+    "Total Length of Fwd Packets",
+    "Total Length of Bwd Packets",
+    "Flow IAT Mean",
+    "Packet Length Mean",
+    "SYN Flag Count",
+    "ACK Flag Count",
+    "Protocol",
+    "Fwd Packets/s",
+    "Bwd Packets/s",
+    "Fwd Packet Length Mean",
+    "Bwd Packet Length Mean",
+    "Fwd Packet Length Std",
+    "Bwd Packet Length Std",
+    "Flow IAT Std",
+    "Flow IAT Max",
+    "Fwd IAT Mean",
+    "Bwd IAT Mean"
+  ],
+  "extraction_profile": {
+    "name": "cic_v3",
+    "fin_mode": "none",
+    "rst_mode": "ignore",
+    "idle_timeout": 120.0,
+    "active_timeout": null,
+    "payload_mode": "scapy",
+    "flag_mode": "csv",
+    "round_us": true,
+    "first_packet_twice": true,
+    "min_packets": 2
+  },
+  "classes": [
+    "BENIGN",
+    "DNS",
+    "LDAP",
+    "MSSQL",
+    "NTP",
+    "NetBIOS",
+    "SNMP",
+    "SSDP",
+    "Syn",
+    "TFTP",
+    "UDPLag"
+  ],
+  "threshold": null,
+  "training_data": {
+    "file": "training_sample_v3.csv",
+    "rows": 102830,
+    "day": "2018-12-01 (CICDDoS2019)",
+    "labels": "CICFlowMeter CSV rows relabelled by PCAP payload signatures (data/manifests/signature_timeline_dec1.csv)",
+    "built_by": "scripts/data/build_training_set_v3_csv.py --timeline data/manifests/signature_timeline_dec1.csv"
+  },
+  "holdout": "CICDDoS2019 day 2018-11-03: frozen, evaluated once",
+  "scikit_learn": "1.7.2",
+  "model_sha256": "4142e0c9e832d52dd07e32528eb542531a56edefaabfe52b0f8957d3f3471be6",
+  "validation_metrics": null,
+  "notes": "Trained on CSV values, so it needs the cic_v3 profile that imitates the CSV. Adopted 2026-12-05. Superseded by rf_v4 when that passes the holdout."
+}

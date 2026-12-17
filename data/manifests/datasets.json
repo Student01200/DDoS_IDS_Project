@@ -1,0 +1,254 @@
+{
+  "comment": "Every capture used to build training data. 'split' is fixed per capture or day, never per random row. sha256 is filled in by build_training_set.py --update-hashes. Files live in data/raw/ (not in git).",
+  "captures": [
+    {
+      "file": "dec_DNS.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-12-01",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "train"
+    },
+    {
+      "file": "dec_LDAP.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-12-01",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "train"
+    },
+    {
+      "file": "dec_MSSQL.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-12-01",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "train"
+    },
+    {
+      "file": "dec_NTP.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-12-01",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "train"
+    },
+    {
+      "file": "dec_NetBIOS.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-12-01",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "train"
+    },
+    {
+      "file": "dec_SNMP.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-12-01",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "train"
+    },
+    {
+      "file": "dec_SSDP.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-12-01",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "train"
+    },
+    {
+      "file": "dec_Syn.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-12-01",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "train"
+    },
+    {
+      "file": "dec_TFTP.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-12-01",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "train"
+    },
+    {
+      "file": "dec_UDP.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-12-01",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "train"
+    },
+    {
+      "file": "dec_UDPLag.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-12-01",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "train"
+    },
+    {
+      "file": "dec_benign.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-12-01",
+      "method": "benign",
+      "split": "train"
+    },
+    {
+      "file": "normal_traffic_5min.pcap",
+      "source": "own capture",
+      "day": "2026-11-18",
+      "method": "benign",
+      "split": "train"
+    },
+    {
+      "file": "slice_LDAP.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-11-03",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "holdout"
+    },
+    {
+      "file": "slice_MSSQL.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-11-03",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "holdout"
+    },
+    {
+      "file": "slice_NetBIOS.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-11-03",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "holdout"
+    },
+    {
+      "file": "slice_Portmap.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-11-03",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "holdout"
+    },
+    {
+      "file": "slice_Syn.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-11-03",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "holdout"
+    },
+    {
+      "file": "slice_UDP.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-11-03",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "holdout"
+    },
+    {
+      "file": "slice_UDPLag.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-11-03",
+      "method": "payload",
+      "attackers": [
+        "172.16.0.5"
+      ],
+      "split": "holdout"
+    },
+    {
+      "file": "slice_benign_quiet.pcap",
+      "source": "CICDDoS2019",
+      "day": "2018-11-03",
+      "method": "benign",
+      "split": "holdout"
+    },
+    {
+      "file": "cic17_mon_benign.pcap",
+      "source": "CIC-IDS2017 (UNB PCAP, KU Leuven corrected labels)",
+      "day": "2017-07-03",
+      "method": "csv_join",
+      "labels": "CICIDS2017_improved.zip:monday.csv",
+      "split": "train"
+    },
+    {
+      "file": "cic17_wed_slowloris.pcap",
+      "source": "CIC-IDS2017 (UNB PCAP, KU Leuven corrected labels)",
+      "day": "2017-07-05",
+      "method": "csv_join",
+      "labels": "CICIDS2017_improved.zip:wednesday.csv",
+      "split": "train"
+    },
+    {
+      "file": "cic17_wed_slowhttptest.pcap",
+      "source": "CIC-IDS2017 (UNB PCAP, KU Leuven corrected labels)",
+      "day": "2017-07-05",
+      "method": "csv_join",
+      "labels": "CICIDS2017_improved.zip:wednesday.csv",
+      "split": "train"
+    },
+    {
+      "file": "cic17_wed_hulk.pcap",
+      "source": "CIC-IDS2017 (UNB PCAP, KU Leuven corrected labels)",
+      "day": "2017-07-05",
+      "method": "csv_join",
+      "labels": "CICIDS2017_improved.zip:wednesday.csv",
+      "split": "train"
+    },
+    {
+      "file": "cic17_wed_goldeneye.pcap",
+      "source": "CIC-IDS2017 (UNB PCAP, KU Leuven corrected labels)",
+      "day": "2017-07-05",
+      "method": "csv_join",
+      "labels": "CICIDS2017_improved.zip:wednesday.csv",
+      "split": "train"
+    },
+    {
+      "file": "cic17_fri_ddos.pcap",
+      "source": "CIC-IDS2017 (UNB PCAP, KU Leuven corrected labels)",
+      "day": "2017-07-07",
+      "method": "csv_join",
+      "labels": "CICIDS2017_improved.zip:friday.csv",
+      "split": "holdout"
+    }
+  ]
+}

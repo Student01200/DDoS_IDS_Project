@@ -476,7 +476,7 @@ class PortalAuthentication {
       const x = await fetch('api/register.php', { method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) });
       const d = await x.json().catch(() => ({}));
-      if (x.ok) {
+      if (x.ok && d.ok === true) {
         msg.style.color = '#6ee7b7';
         msg.textContent = 'Request sent. An administrator must approve your account before you can sign in.';
         document.getElementById('regForm').querySelectorAll('input').forEach((i) => { i.value = ''; i.disabled = true; });

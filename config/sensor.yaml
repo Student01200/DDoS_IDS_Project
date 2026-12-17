@@ -1,0 +1,15 @@
+# Sensor defaults. The web settings page (Settings -> Alerts) overrides the alert thresholds at run time;
+# the sensor re-reads them from api/sensor_config.php every 30 s.
+model: models/rf_v3/model.joblib
+backend_url: http://localhost/fullstack/Github_DDoS_IDS_Project/web/api   # or set DDOS_BACKEND_URL
+spool: sensor_spool.jsonl
+
+window_s: 10          # alert window length (s)
+min_flagged: 10       # flagged flows to one destination in one window -> alert
+high_at: 1000         # severity High from this many flagged flows
+medium_at: 100        # severity Medium from this many
+conf_min: 0.8         # below this type confidence the alert names only the family
+quiet_s: 20           # score a flow after this many seconds without packets
+
+# Never alert for these destinations or sources (gateway, DNS server, update servers). CIDR notation.
+allowlist: []

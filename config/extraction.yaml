@@ -1,0 +1,4 @@
+# The flow-extraction profile. The SAME profile must be used to build training data and in the live sensor;
+# every model ships a model_card.json that records the profile it was trained with, and the sensor refuses to
+# start when the two differ.
+profile: cic_v3

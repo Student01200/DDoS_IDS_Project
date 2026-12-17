@@ -394,13 +394,14 @@
     if ($('fStatus').value) q.set('status', $('fStatus').value);
     if ($('fQ').value.trim()) q.set('q', $('fQ').value.trim());
     const r = +$('fRange').value; if (r) q.set('from', Math.floor(Date.now() / 1000) - r);
+    if (st.incident) q.set('incident', st.incident);
     return q.toString();
   }
   async function load() {
     const d = await S.api('alerts.php?' + query());
     st.pages = Math.max(1, d.pages);
     $('rows').innerHTML = d.items.length ? d.items.map((a) => `<tr data-id="${a.id}" class="${a.id == st.sel ? 'selected-row' : ''}" style="cursor:pointer">
-        <td>${S.fmtTime(a.window_start)}</td><td>${S.esc(a.attack_type)}</td><td class="${sevCls[a.severity]}">${a.severity}</td>
+        <td>${S.fmtTime(a.window_start)}</td><td>${S.esc(a.attack_type)}${a.detector === 'rule' ? ' <span title="raised by the packet-rate rule" style="color:#94a3b8;font-size:11px">[rule]</span>' : ''}</td><td class="${sevCls[a.severity]}">${a.severity}</td>
         <td class="${a.status === 'New' ? 'action-flagged' : 'action-mitigated'}">${a.status}</td></tr>`).join('')
       : '<tr><td colspan="4">No alerts match these filters.</td></tr>';
     const from = d.total ? (d.page - 1) * d.per_page + 1 : 0, to = Math.min(d.total, d.page * d.per_page);
@@ -413,9 +414,12 @@
     $('detList').innerHTML = [
       ['Target', a.dst_ip], ['Attack type', a.attack_type], ['Family', a.family],
       ['Type confidence', (a.type_confidence * 100).toFixed(1) + '%'],
-      ['Flagged flows', `${S.num(a.flagged)} of ${S.num(a.flows)} (${(a.share * 100).toFixed(1)}%)`],
+      ['Detector', a.detector === 'rule' ? 'Packet-rate rule (per destination, packets/s over floor and baseline)' : 'Random Forest model'],
+      a.detector === 'rule' ? ['Flood packets in window', S.num(a.flagged)]
+                            : ['Flagged flows', `${S.num(a.flagged)} of ${S.num(a.flows)} (${(a.share * 100).toFixed(1)}%)`],
       ['Sources', a.sources], ['Packets', S.num(a.packets)], ['Window start', S.fmtTime(a.window_start)],
-      ['Severity', a.severity], ['Status', a.status], ['Model', a.model_version]]
+      ['Severity', a.severity], ['Status', a.status], ['Model / rule version', a.model_version],
+      ['Incident', a.incident ? `#${a.incident.id} ${a.incident.family}, ${a.incident.windows} window(s), ${a.incident.state}` : '-']]
       .map(([k, v]) => `<div><span style="color:#94a3b8">${k}:</span> ${S.esc(v)}</div>`).join('');
     $('detMix').innerHTML = Object.entries(a.type_mix || {}).map(([k, v]) => `${S.esc(k)}: ${S.num(v)}`).join('<br>') || '-';
     $('detActions').innerHTML = me.user.role === 'admin' ? ['Acknowledged', 'Resolved'].filter((x) => x !== a.status).map((x) =>
@@ -429,8 +433,21 @@
   $('fReset').addEventListener('click', () => { $('fRange').value = '0'; $('fSev').value = ''; $('fStatus').value = ''; $('fQ').value = ''; st.page = 1; load(); });
   $('pgPrev').addEventListener('click', () => { if (st.page > 1) { st.page--; load(); } });
   $('pgNext').addEventListener('click', () => { if (st.page < st.pages) { st.page++; load(); } });
+  const params = new URLSearchParams(location.search);
+  st.incident = params.get('incident') ? +params.get('incident') : null;
+  if (st.incident) {
+    try {
+      const i = await S.api('incidents.php?id=' + st.incident);
+      const box = document.createElement('div');
+      box.style.cssText = 'margin:0 0 12px;padding:10px 14px;border:1px solid rgba(56,189,248,.4);border-radius:8px;color:#e2e8f0';
+      box.innerHTML = `<b>Incident #${i.id}</b> &middot; ${S.esc(i.family)} on ${S.esc(i.dst_ip)} &middot; ${S.fmtTime(i.start_ts)} for ${Math.round(i.duration_s / 60 * 10) / 10} min
+        &middot; ${i.windows} window(s) &middot; peak ${S.esc(i.peak_severity)} &middot; detected by ${S.esc(i.detectors.join(' + '))} &middot; ${S.esc(i.state)}
+        <a href="alerts.html" style="margin-left:10px;color:#38bdf8">show all alerts</a>`;
+      $('rows').closest('table').before(box);
+    } catch (e) { S.toast(e.message, true); }
+  }
   await load();
-  const want = new URLSearchParams(location.search).get('id'); if (want) show(+want);
+  const want = params.get('id'); if (want) show(+want);
   setInterval(load, 10000);
 })();
 </script>

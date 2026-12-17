@@ -412,6 +412,7 @@
                             <span class="status-dot" id="statusDot"></span>
                         </div>
                         <span class="status-huge" id="statusText">...</span>
+                        <span class="muted-time" id="sensorText" title="from the sensor heartbeat (every 30 s)">Sensor: -</span>
                     </div>
 
                     <div class="card stat-box">
@@ -505,6 +506,11 @@
             <div class="grid-right">
                 
                 <div class="card">
+                    <span class="card-title" style="color: #fff; font-size: 15px; display: block; margin-bottom: 12px;">Incidents</span>
+                    <div class="list-items-wrapper" id="incList"><div class="list-row-item"><span>No incidents</span></div></div>
+                </div>
+
+                <div class="card">
                     <span class="card-title" style="color: #fff; font-size: 15px; display: block; margin-bottom: 12px;">Recent Alerts</span>
                     <div class="list-items-wrapper" id="recentList"><div class="list-row-item"><span>No alerts</span></div></div>
                 </div>
@@ -575,10 +581,30 @@
       `<a href="alerts.html?id=${a.id}" style="text-decoration:none;color:inherit"><div class="list-row-item alert-item-box ${a.severity === 'High' ? 'danger' : ''}">
         <div><strong style="color:${a.severity === 'High' ? '#ef4444' : 'inherit'}">${S.esc(a.attack_type)}</strong>
         <span class="muted-time">${S.esc(a.dst_ip)} &middot; ${S.ago(a.window_start)}</span></div>
-        <span style="color:${COL[a.severity]}">${S.num(a.flagged)} flows</span></div></a>`).join('')
+        <span style="color:${COL[a.severity]}">${S.num(a.flagged)} ${a.detector === 'rule' ? 'packets' : 'flows'}</span></div></a>`).join('')
       : '<div class="list-row-item"><span>No alerts</span></div>';
   }
-  tick(); setInterval(tick, 5000);
+  async function side() {
+    try {
+      const h = await S.api('heartbeat.php');
+      const s0 = h.sensors[0];
+      const el = $('sensorText');
+      if (!s0) { el.textContent = 'Sensor: never connected'; el.style.color = '#94a3b8'; }
+      else if (!s0.online) { el.textContent = `Sensor offline (last seen ${S.ago(s0.last_seen)})`; el.style.color = '#ef4444'; }
+      else { el.textContent = `Sensor online · ${S.esc(s0.model_version)} · dropped ${S.num(+s0.dropped)}`; el.style.color = '#22c55e'; }
+    } catch (e) { /* heartbeat table missing on an old database: run ops\\windows\\db_upgrade.bat */ }
+    try {
+      const d = await S.api('incidents.php?per_page=5');
+      $('incList').innerHTML = d.items.length ? d.items.map((i) => {
+        const open = i.state === 'open', mins = Math.max(1, Math.round(i.duration_s / 60));
+        return `<a href="alerts.html?incident=${i.id}" style="text-decoration:none;color:inherit"><div class="list-row-item alert-item-box ${open ? 'danger' : ''}">
+          <div><strong style="color:${open ? '#ef4444' : 'inherit'}">${open ? '&#9679; ' : ''}${S.esc(i.family)}</strong>
+          <span class="muted-time">${S.esc(i.dst_ip)} &middot; ${S.ago(i.end_ts)} &middot; ${mins} min &middot; ${S.esc(i.detectors.join('+'))}</span></div>
+          <span style="color:${COL[i.peak_severity]}">${i.windows} win</span></div></a>`; }).join('')
+        : '<div class="list-row-item"><span>No incidents</span></div>';
+    } catch (e) { /* incidents table missing: run ops\\windows\\db_upgrade.bat */ }
+  }
+  tick(); side(); setInterval(tick, 5000); setInterval(side, 10000);
 })();
 </script>
 </body>

@@ -1,0 +1,353 @@
+{
+  "profile": [
+    "live_v4",
+    {
+      "fin_mode": "none",
+      "rst_mode": "close",
+      "idle_timeout": 20.0,
+      "active_timeout": 10.0,
+      "payload_mode": "scapy",
+      "flag_mode": "count",
+      "round_us": true,
+      "first_packet_twice": false,
+      "min_packets": 1
+    }
+  ],
+  "manifest": "data/manifests/datasets.json",
+  "val_share": 0.3,
+  "captures": [
+    {
+      "packets": 150000,
+      "ignored_packets": 499,
+      "flows": 901,
+      "dropped": {
+        "no attacker payload": 3,
+        "unknown signature UDP_OTHER": 94,
+        "unknown signature TCP_OTHER": 5,
+        "unknown signature TCP_SYN": 1
+      },
+      "evictions": 0,
+      "file": "dec_DNS.pcap",
+      "sha256": "975b9c77023bd651a632efbd931c46dc2d950f3c20dd83f278be287599580cf3",
+      "seconds": 27.5,
+      "kept": 798,
+      "labels": {
+        "NTP": 765,
+        "BENIGN": 32,
+        "Syn": 1
+      }
+    },
+    {
+      "packets": 75174,
+      "ignored_packets": 41882,
+      "flows": 16617,
+      "dropped": {
+        "no attacker payload": 1
+      },
+      "evictions": 0,
+      "file": "dec_LDAP.pcap",
+      "sha256": "83a1b1f245edc34a7812bed7fbdb6439f86a55a12e4280cddf302d98c68a1deb",
+      "seconds": 12.1,
+      "kept": 16616,
+      "labels": {
+        "LDAP": 16606,
+        "BENIGN": 9,
+        "Syn": 1
+      }
+    },
+    {
+      "packets": 150000,
+      "ignored_packets": 5406,
+      "flows": 71869,
+      "dropped": {
+        "unknown signature UDP_OTHER": 48
+      },
+      "evictions": 0,
+      "file": "dec_MSSQL.pcap",
+      "sha256": "b3bca98bda6c45d70fc8351555fda2f66103f3d9fd5483a82f68f3996d68f9ed",
+      "seconds": 32.1,
+      "kept": 71821,
+      "labels": {
+        "MSSQL": 71723,
+        "BENIGN": 98
+      }
+    },
+    {
+      "packets": 150000,
+      "ignored_packets": 11,
+      "flows": 2264,
+      "dropped": {
+        "unknown signature TCP_OTHER": 2,
+        "unknown signature TCP_SYN": 1
+      },
+      "evictions": 0,
+      "file": "dec_NTP.pcap",
+      "sha256": "68d1b413f7c3193acebfeea1d33f06d5a6214d450aefaed9927d6b47b81ae478",
+      "seconds": 27.5,
+      "kept": 2261,
+      "labels": {
+        "NTP": 2258,
+        "BENIGN": 3
+      }
+    },
+    {
+      "packets": 61508,
+      "ignored_packets": 35,
+      "flows": 30688,
+      "dropped": {
+        "unknown signature TCP_OTHER": 2,
+        "no attacker payload": 1
+      },
+      "evictions": 0,
+      "file": "dec_NetBIOS.pcap",
+      "sha256": "a35b703ef4c2c4b2265454311308b8976c1998cb5f8a5f3be35e03a0d1a680e5",
+      "seconds": 12.8,
+      "kept": 30685,
+      "labels": {
+        "NetBIOS": 30677,
+        "BENIGN": 4,
+        "MSSQL": 4
+      }
+    },
+    {
+      "packets": 22618,
+      "ignored_packets": 9988,
+      "flows": 6307,
+      "dropped": {
+        "unknown signature TCP_SYN": 2,
+        "no attacker payload": 1
+      },
+      "evictions": 0,
+      "file": "dec_SNMP.pcap",
+      "sha256": "7f76612a5e33a1f39184efb837dcc84f252670f3c31af461dfb7d98520aa7b1e",
+      "seconds": 3.6,
+      "kept": 6304,
+      "labels": {
+        "SNMP": 6303,
+        "BENIGN": 1
+      }
+    },
+    {
+      "packets": 150000,
+      "ignored_packets": 167,
+      "flows": 40748,
+      "dropped": {
+        "unknown signature TCP_OTHER": 5
+      },
+      "evictions": 0,
+      "file": "dec_SSDP.pcap",
+      "sha256": "8e5f401dcc2f4fdff865735d7c52c3228b5b8b141135d0d578b84b65c601f612",
+      "seconds": 29.9,
+      "kept": 40743,
+      "labels": {
+        "SSDP": 40676,
+        "SNMP": 59,
+        "BENIGN": 8
+      }
+    },
+    {
+      "packets": 150000,
+      "ignored_packets": 78,
+      "flows": 74599,
+      "dropped": {
+        "no attacker payload": 6854,
+        "unknown signature TCP_SYN": 1,
+        "unknown signature TCP_OTHER": 1
+      },
+      "evictions": 0,
+      "file": "dec_Syn.pcap",
+      "sha256": "8197528763767179a99e1d7e6a99848ab96aca48dc3ac1a09d6a10bdae028a32",
+      "seconds": 28.4,
+      "kept": 67743,
+      "labels": {
+        "Syn": 67742,
+        "BENIGN": 1
+      }
+    },
+    {
+      "packets": 99419,
+      "ignored_packets": 66,
+      "flows": 25154,
+      "dropped": {
+        "unknown signature TCP_OTHER": 3
+      },
+      "evictions": 0,
+      "file": "dec_TFTP.pcap",
+      "sha256": "f82d269c1a8d696bb804485b156af5611d6fa6c289d198171197c7441525fa74",
+      "seconds": 19.7,
+      "kept": 25151,
+      "labels": {
+        "TFTP": 25139,
+        "BENIGN": 11,
+        "Syn": 1
+      }
+    },
+    {
+      "packets": 4169,
+      "ignored_packets": 851,
+      "flows": 610,
+      "dropped": {
+        "no attacker payload": 43,
+        "unknown signature TCP_RST": 2,
+        "unknown signature UDP_OTHER": 2,
+        "unknown signature TCP_OTHER": 9
+      },
+      "evictions": 0,
+      "file": "dec_UDP.pcap",
+      "sha256": "6ba703069d50bda694565a87e787fd1400e013a840f1b2dcfd78747f0440fb03",
+      "seconds": 1.0,
+      "kept": 554,
+      "labels": {
+        "BENIGN": 256,
+        "SNMP": 215,
+        "Syn": 43,
+        "NetBIOS": 25,
+        "SSDP": 15
+      }
+    },
+    {
+      "packets": 7268,
+      "ignored_packets": 4285,
+      "flows": 1148,
+      "dropped": {
+        "no attacker payload": 2,
+        "unknown signature TCP_RST": 4,
+        "unknown signature TCP_OTHER": 7
+      },
+      "evictions": 0,
+      "file": "dec_UDPLag.pcap",
+      "sha256": "1500d025d3c98615c87221e14c55a6cadc3e9e3c4a0ca5c4cb32ce216ce492de",
+      "seconds": 1.2,
+      "kept": 1135,
+      "labels": {
+        "UDPLag": 945,
+        "BENIGN": 155,
+        "SNMP": 33,
+        "Syn": 2
+      }
+    },
+    {
+      "packets": 4290,
+      "ignored_packets": 116,
+      "flows": 263,
+      "dropped": {},
+      "evictions": 0,
+      "file": "dec_benign.pcap",
+      "sha256": "5a0c8c164d8fb4f0b1759cfd8a4a1eae591d64aae9c89462ba21c7cbb4969365",
+      "seconds": 0.8,
+      "kept": 263,
+      "labels": {
+        "BENIGN": 263
+      }
+    },
+    {
+      "packets": 16160,
+      "ignored_packets": 186,
+      "flows": 697,
+      "dropped": {},
+      "evictions": 0,
+      "file": "normal_traffic_5min.pcap",
+      "sha256": "274242b71d34647e19881ebdd30353b4ec001f3395d7188f9ac9fe8b0bde65fb",
+      "seconds": 2.9,
+      "kept": 697,
+      "labels": {
+        "BENIGN": 697
+      }
+    },
+    {
+      "packets": 150000,
+      "ignored_packets": 32,
+      "flows": 74798,
+      "dropped": {
+        "no attacker payload": 1,
+        "unknown signature TCP_RST": 2,
+        "unknown signature TCP_OTHER": 1
+      },
+      "evictions": 0,
+      "file": "slice_NetBIOS.pcap",
+      "sha256": "79a55d340fe4c0936ce2c6a4a3cf51cf4a2c5201c698ce7682425376a83a1e36",
+      "seconds": 36.3,
+      "kept": 74794,
+      "labels": {
+        "NetBIOS": 74784,
+        "BENIGN": 9,
+        "Syn": 1
+      }
+    },
+    {
+      "packets": 2703,
+      "ignored_packets": 245,
+      "flows": 200,
+      "dropped": {
+        "no attacker payload": 6,
+        "unknown signature TCP_RST": 11,
+        "unknown signature TCP_OTHER": 1,
+        "unknown signature UDP_OTHER": 51
+      },
+      "evictions": 0,
+      "file": "slice_Portmap.pcap",
+      "sha256": "1e0a998615163cd5276b568636951629f8e4778178d68b3361ddc84acea041cf",
+      "seconds": 0.5,
+      "kept": 131,
+      "labels": {
+        "BENIGN": 117,
+        "NTP": 7,
+        "Syn": 6,
+        "NetBIOS": 1
+      }
+    },
+    {
+      "packets": 150000,
+      "ignored_packets": 31,
+      "flows": 74515,
+      "dropped": {
+        "no attacker payload": 16267,
+        "unknown signature TCP_RST": 2,
+        "unknown signature TCP_OTHER": 1
+      },
+      "evictions": 0,
+      "file": "slice_Syn.pcap",
+      "sha256": "a4648e6bd5d0bc49c461a12287e34e62d93c70554c6a6e5a666a8da980e1ede6",
+      "seconds": 32.3,
+      "kept": 58245,
+      "labels": {
+        "Syn": 58237,
+        "BENIGN": 8
+      }
+    },
+    {
+      "packets": 1339,
+      "ignored_packets": 84,
+      "flows": 88,
+      "dropped": {
+        "no attacker payload": 4,
+        "unknown signature TCP_OTHER": 5,
+        "unknown signature TCP_RST": 3
+      },
+      "evictions": 0,
+      "file": "slice_UDPLag.pcap",
+      "sha256": "6f013b5a06a26d8b44d3a80e48c304440d20e5577cd055cb8a628ebc58e4ec48",
+      "seconds": 0.3,
+      "kept": 76,
+      "labels": {
+        "BENIGN": 70,
+        "Syn": 4,
+        "MSSQL": 2
+      }
+    },
+    {
+      "packets": 7594,
+      "ignored_packets": 743,
+      "flows": 586,
+      "dropped": {},
+      "evictions": 0,
+      "file": "slice_benign_quiet.pcap",
+      "sha256": "c534b667b0526446475f09323408979e74628bceb1db0b0948c46e2a6d68a2b0",
+      "seconds": 1.6,
+      "kept": 586,
+      "labels": {
+        "BENIGN": 586
+      }
+    }
+  ]
+}
