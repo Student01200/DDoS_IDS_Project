@@ -29,7 +29,7 @@
       "evictions": 0,
       "file": "dec_DNS.pcap",
       "sha256": "975b9c77023bd651a632efbd931c46dc2d950f3c20dd83f278be287599580cf3",
-      "seconds": 27.5,
+      "seconds": 24.8,
       "kept": 798,
       "labels": {
         "NTP": 765,
@@ -47,7 +47,7 @@
       "evictions": 0,
       "file": "dec_LDAP.pcap",
       "sha256": "83a1b1f245edc34a7812bed7fbdb6439f86a55a12e4280cddf302d98c68a1deb",
-      "seconds": 12.1,
+      "seconds": 10.6,
       "kept": 16616,
       "labels": {
         "LDAP": 16606,
@@ -65,7 +65,7 @@
       "evictions": 0,
       "file": "dec_MSSQL.pcap",
       "sha256": "b3bca98bda6c45d70fc8351555fda2f66103f3d9fd5483a82f68f3996d68f9ed",
-      "seconds": 32.1,
+      "seconds": 28.4,
       "kept": 71821,
       "labels": {
         "MSSQL": 71723,
@@ -83,7 +83,7 @@
       "evictions": 0,
       "file": "dec_NTP.pcap",
       "sha256": "68d1b413f7c3193acebfeea1d33f06d5a6214d450aefaed9927d6b47b81ae478",
-      "seconds": 27.5,
+      "seconds": 25.1,
       "kept": 2261,
       "labels": {
         "NTP": 2258,
@@ -101,7 +101,7 @@
       "evictions": 0,
       "file": "dec_NetBIOS.pcap",
       "sha256": "a35b703ef4c2c4b2265454311308b8976c1998cb5f8a5f3be35e03a0d1a680e5",
-      "seconds": 12.8,
+      "seconds": 11.4,
       "kept": 30685,
       "labels": {
         "NetBIOS": 30677,
@@ -137,7 +137,7 @@
       "evictions": 0,
       "file": "dec_SSDP.pcap",
       "sha256": "8e5f401dcc2f4fdff865735d7c52c3228b5b8b141135d0d578b84b65c601f612",
-      "seconds": 29.9,
+      "seconds": 28.2,
       "kept": 40743,
       "labels": {
         "SSDP": 40676,
@@ -157,7 +157,7 @@
       "evictions": 0,
       "file": "dec_Syn.pcap",
       "sha256": "8197528763767179a99e1d7e6a99848ab96aca48dc3ac1a09d6a10bdae028a32",
-      "seconds": 28.4,
+      "seconds": 26.5,
       "kept": 67743,
       "labels": {
         "Syn": 67742,
@@ -174,7 +174,7 @@
       "evictions": 0,
       "file": "dec_TFTP.pcap",
       "sha256": "f82d269c1a8d696bb804485b156af5611d6fa6c289d198171197c7441525fa74",
-      "seconds": 19.7,
+      "seconds": 19.6,
       "kept": 25151,
       "labels": {
         "TFTP": 25139,
@@ -195,7 +195,7 @@
       "evictions": 0,
       "file": "dec_UDP.pcap",
       "sha256": "6ba703069d50bda694565a87e787fd1400e013a840f1b2dcfd78747f0440fb03",
-      "seconds": 1.0,
+      "seconds": 0.8,
       "kept": 554,
       "labels": {
         "BENIGN": 256,
@@ -217,7 +217,7 @@
       "evictions": 0,
       "file": "dec_UDPLag.pcap",
       "sha256": "1500d025d3c98615c87221e14c55a6cadc3e9e3c4a0ca5c4cb32ce216ce492de",
-      "seconds": 1.2,
+      "seconds": 1.0,
       "kept": 1135,
       "labels": {
         "UDPLag": 945,
@@ -234,7 +234,7 @@
       "evictions": 0,
       "file": "dec_benign.pcap",
       "sha256": "5a0c8c164d8fb4f0b1759cfd8a4a1eae591d64aae9c89462ba21c7cbb4969365",
-      "seconds": 0.8,
+      "seconds": 0.7,
       "kept": 263,
       "labels": {
         "BENIGN": 263
@@ -248,10 +248,48 @@
       "evictions": 0,
       "file": "normal_traffic_5min.pcap",
       "sha256": "274242b71d34647e19881ebdd30353b4ec001f3395d7188f9ac9fe8b0bde65fb",
-      "seconds": 2.9,
+      "seconds": 3.3,
       "kept": 697,
       "labels": {
         "BENIGN": 697
+      }
+    },
+    {
+      "packets": 83080,
+      "ignored_packets": 46359,
+      "flows": 18275,
+      "dropped": {
+        "no attacker payload": 2,
+        "unknown signature UDP_OTHER": 1
+      },
+      "evictions": 0,
+      "file": "slice_LDAP.pcap",
+      "sha256": "8e4764ebe1e682b4b008c26019e7904e16aaaffb30fdfd081e3fbc3bbf256894",
+      "seconds": 13.1,
+      "kept": 18272,
+      "labels": {
+        "LDAP": 18236,
+        "BENIGN": 33,
+        "Syn": 2,
+        "NetBIOS": 1
+      }
+    },
+    {
+      "packets": 141399,
+      "ignored_packets": 4013,
+      "flows": 68142,
+      "dropped": {
+        "unknown signature UDP_OTHER": 38,
+        "unknown signature TCP_OTHER": 1
+      },
+      "evictions": 0,
+      "file": "slice_MSSQL.pcap",
+      "sha256": "83d22c0e1c3a2163bf442c3620b0ce654d0a755b3efa74f91826fd1c770f66cf",
+      "seconds": 29.6,
+      "kept": 68103,
+      "labels": {
+        "MSSQL": 68043,
+        "BENIGN": 60
       }
     },
     {
@@ -266,7 +304,7 @@
       "evictions": 0,
       "file": "slice_NetBIOS.pcap",
       "sha256": "79a55d340fe4c0936ce2c6a4a3cf51cf4a2c5201c698ce7682425376a83a1e36",
-      "seconds": 36.3,
+      "seconds": 30.0,
       "kept": 74794,
       "labels": {
         "NetBIOS": 74784,
@@ -308,11 +346,32 @@
       "evictions": 0,
       "file": "slice_Syn.pcap",
       "sha256": "a4648e6bd5d0bc49c461a12287e34e62d93c70554c6a6e5a666a8da980e1ede6",
-      "seconds": 32.3,
+      "seconds": 26.0,
       "kept": 58245,
       "labels": {
         "Syn": 58237,
         "BENIGN": 8
+      }
+    },
+    {
+      "packets": 150000,
+      "ignored_packets": 170,
+      "flows": 34877,
+      "dropped": {
+        "no attacker payload": 3,
+        "unknown signature TCP_RST": 4,
+        "unknown signature TCP_OTHER": 1
+      },
+      "evictions": 0,
+      "file": "slice_UDP.pcap",
+      "sha256": "945b73dc8df26190d88dcb1b31cab934eb68bc2e95bf7793cca82edd80c14f96",
+      "seconds": 27.6,
+      "kept": 34869,
+      "labels": {
+        "SSDP": 34454,
+        "MSSQL": 356,
+        "BENIGN": 56,
+        "Syn": 3
       }
     },
     {
@@ -343,10 +402,116 @@
       "evictions": 0,
       "file": "slice_benign_quiet.pcap",
       "sha256": "c534b667b0526446475f09323408979e74628bceb1db0b0948c46e2a6d68a2b0",
-      "seconds": 1.6,
+      "seconds": 1.3,
       "kept": 586,
       "labels": {
         "BENIGN": 586
+      }
+    },
+    {
+      "packets": 1056993,
+      "ignored_packets": 9406,
+      "flows": 105624,
+      "dropped": {
+        "no CSV flow overlapping in time": 168,
+        "no CSV flow with this 5-tuple": 1
+      },
+      "evictions": 0,
+      "file": "cic17_mon_benign.pcap",
+      "sha256": "058b4764e354c1a2fad63f0358272b7508fda79785eeb84297b322bf508b8e8e",
+      "seconds": 187.7,
+      "kept": 105455,
+      "labels": {
+        "BENIGN": 105455
+      }
+    },
+    {
+      "packets": 424886,
+      "ignored_packets": 4730,
+      "flows": 56944,
+      "dropped": {
+        "no CSV flow overlapping in time": 27,
+        "no CSV flow with this 5-tuple": 3
+      },
+      "evictions": 0,
+      "file": "cic17_wed_slowloris.pcap",
+      "sha256": "e01f8911922a2d109fe8332629af4c52e63247c9110e2812e285c12d2e9285b2",
+      "seconds": 78.4,
+      "kept": 56914,
+      "labels": {
+        "BENIGN": 44437,
+        "SlowHTTP": 12477
+      }
+    },
+    {
+      "packets": 374014,
+      "ignored_packets": 3649,
+      "flows": 57289,
+      "dropped": {
+        "no CSV flow overlapping in time": 3,
+        "no CSV flow with this 5-tuple": 1
+      },
+      "evictions": 0,
+      "file": "cic17_wed_slowhttptest.pcap",
+      "sha256": "30a72bdcc3390176fd06da2dac9f077d4a3626c017fcc74b33ce7b9bb0065c48",
+      "seconds": 72.8,
+      "kept": 57285,
+      "labels": {
+        "BENIGN": 52698,
+        "SlowHTTP": 4587
+      }
+    },
+    {
+      "packets": 2495109,
+      "ignored_packets": 2842,
+      "flows": 308710,
+      "dropped": {
+        "no CSV flow overlapping in time": 21,
+        "CSV flows with different labels overlap": 17
+      },
+      "evictions": 0,
+      "file": "cic17_wed_hulk.pcap",
+      "sha256": "e7563c510ecd23205f4d6378ab46b9bffcb6518381099664c0b99a2707dd1d30",
+      "seconds": 374.7,
+      "kept": 308672,
+      "labels": {
+        "HTTPFlood": 281399,
+        "BENIGN": 27273
+      }
+    },
+    {
+      "packets": 361535,
+      "ignored_packets": 2182,
+      "flows": 38157,
+      "dropped": {
+        "no CSV flow overlapping in time": 137,
+        "no CSV flow with this 5-tuple": 1
+      },
+      "evictions": 0,
+      "file": "cic17_wed_goldeneye.pcap",
+      "sha256": "93f9aa9ed589aadb369d545d0ed553064a13811e5dabd4bef66151d8716a58f5",
+      "seconds": 63.3,
+      "kept": 38019,
+      "labels": {
+        "BENIGN": 21825,
+        "HTTPFlood": 16194
+      }
+    },
+    {
+      "packets": 1505523,
+      "ignored_packets": 3764,
+      "flows": 144752,
+      "dropped": {
+        "no CSV flow overlapping in time": 13
+      },
+      "evictions": 0,
+      "file": "cic17_fri_ddos.pcap",
+      "sha256": "76f292666d1331b36c10b40ccb90efac94d2097b2a8b55dbe302631fb7054da1",
+      "seconds": 236.4,
+      "kept": 144739,
+      "labels": {
+        "HTTPFlood": 116177,
+        "BENIGN": 28562
       }
     }
   ]

@@ -10,6 +10,7 @@ import pandas as pd
 from scapy.all import PcapReader
 
 from ddos_sentry import detection as core
+from ddos_sentry.labelling.csv_join import index_for
 from ddos_sentry.labelling.pcap_labels import extract_labelled
 from ddos_sentry.detection.incidents import GROUP
 from ddos_sentry.features import profiles
@@ -60,7 +61,7 @@ def score_capture(detector, cap, raw_dir, settings=None):
     # truth is built with ONE fixed profile (live_v4: flows end every <= 10 s), so models with different profiles are
     # scored against the same windows
     flows, labels, _ = extract_labelled(path, profiles.get("live_v4")[1], cap["method"], cap.get("attackers", ()),
-                                        cap.get("label"))
+                                        cap.get("label"), index_for(cap, raw_dir))
     truth, attack_start = truth_windows(flows, labels, settings.window_s)
     alerts, incidents, stats = replay(detector, path, settings)
     hit = {(a["dst_ip"], a["window_start"]) for a in alerts}

@@ -35,3 +35,8 @@ def test_join_by_tuple_and_time():
     labels, why = label_flows(flows, idx)
     assert labels == ["HTTPFlood", "BENIGN", None, None, None]
     assert sum(why.values()) == 3
+
+
+def test_index_for_only_csv_join(tmp_path):
+    from ddos_sentry.labelling.csv_join import index_for
+    assert index_for({"method": "payload"}, tmp_path) is None

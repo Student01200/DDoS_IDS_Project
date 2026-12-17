@@ -80,3 +80,17 @@ def label_flows(flows, index):
 
 
 __all__ = ["CsvIndex", "load_csv", "label_flows", "map_label"]
+
+
+def index_for(cap, raw_dir):
+    """CsvIndex for a manifest entry with method csv_join ("labels": "file.zip:member.csv" or "file.csv"), else None."""
+    if cap.get("method") != "csv_join":
+        return None
+    from pathlib import Path
+    src, _, member = cap["labels"].partition(":")
+    src = Path(raw_dir) / src
+    if member:
+        import zipfile
+        with zipfile.ZipFile(src) as z, z.open(member) as fh:
+            return CsvIndex(load_csv(fh))
+    return CsvIndex(load_csv(src))
